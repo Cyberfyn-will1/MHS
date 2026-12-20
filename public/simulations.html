@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<!--
+  MHS simulation lab
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-09
+  Purpose: Open the PhET interactive labs that match the school syllabus.
+           Each lab runs inside this page; no account or download is needed.
+-->
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <title>Simulation lab | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/badge-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=20261212c">
+    <style>
+        .lab-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .lab-tab {
+            border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+            border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px;
+            font-weight: 600; cursor: pointer;
+        }
+        .lab-tab[aria-selected="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+        .lab-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        .lab-card { display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer;
+            border: 1px solid var(--line); background: var(--surface); border-radius: 14px;
+            padding: 14px; font: inherit; color: var(--ink); }
+        .lab-card:hover { border-color: var(--brand); }
+        .lab-card[aria-current="true"] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+        .lab-card strong { font-size: 14px; }
+        .lab-card span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+        .lab-frame { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+            background: var(--surface); }
+        .lab-frame iframe { display: block; width: 100%; height: 620px; border: 0; }
+        .lab-frame figcaption { padding: 10px 14px; font-size: 12.5px; color: var(--muted);
+            border-bottom: 1px solid var(--line); }
+        @media (max-width: 700px) { .lab-frame iframe { height: 460px; } }
+    </style>
+</head>
+<body class="app">
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/dashboard">
+            <img src="/images/brand/badge-192.png" alt="Mengo Senior School badge" width="36" height="36">
+            <span>
+                <span class="brand-name">Mengo Hub</span><br>
+                <span class="brand-sub">Simulation lab</span>
+            </span>
+        </a>
+        <div class="top-actions">
+            <span class="chip brand hide-sm" data-user-role>Student</span>
+            <button class="icon-btn" type="button" data-theme-toggle data-tip="Light or dark theme" data-tip-pos="bottom" aria-label="Switch theme">
+                <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+            <div class="pop-wrap">
+                <button class="icon-btn" type="button" data-pop-btn="settingsPop" data-tip="Settings" data-tip-pos="bottom" aria-haspopup="true" aria-expanded="false" aria-label="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
+                </button>
+                <div class="pop" id="settingsPop" hidden>
+                    <div class="pop-label">Appearance</div>
+                    <div class="seg" role="group" aria-label="Theme">
+                        <button type="button" data-theme-set="light">Light</button>
+                        <button type="button" data-theme-set="dark">Dark</button>
+                        <button type="button" data-theme-set="auto">System</button>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item" href="/onboarding">Change password</a>
+                    <a class="pop-item" href="/feedback">Send feedback</a>
+                    <a class="pop-item" href="/admin" data-admin-link hidden>Administration</a>
+                </div>
+            </div>
+            <div class="pop-wrap">
+                <button class="profile-btn" type="button" data-pop-btn="profilePop" aria-haspopup="true" aria-expanded="false" aria-label="Your profile">
+                    <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="pop" id="profilePop" hidden>
+                    <div class="pop-head">
+                        <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                        <div>
+                            <div class="pop-name" data-user-name>Signed in</div>
+                            <div class="pop-role" data-user-role>—</div>
+                            <span class="pop-status">Signed in</span>
+                        </div>
+                    </div>
+                    <div class="pop-rows">
+                        <div class="pop-row"><span>Username</span><span data-user-username>—</span></div>
+                        <div class="pop-row"><span>Class</span><span data-user-class>—</span></div>
+                        <div class="pop-row"><span>Group</span><span data-user-group>—</span></div>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item danger" href="#" data-signout>Sign out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="shell">
+    <aside class="side">
+        <nav class="side-nav" aria-label="Main">
+            <a class="side-link" href="/dashboard" data-tip="Your panels">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Dashboard
+            </a>
+            <a class="side-link" href="/study" data-tip="Topic summaries and practice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M8 7h8M8 10.5h5"/></svg>
+                Summaries
+            </a>
+            <a class="side-link" href="/subjects" data-tip="Every subject and topic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>
+                Subjects
+            </a>
+            <a class="side-link" href="/simulations" data-tip="PhET science labs" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v5.2L5.2 17A2.4 2.4 0 0 0 7.3 20.6h9.4A2.4 2.4 0 0 0 18.8 17L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+                Simulations
+            </a>
+            <a class="side-link" href="/messages" data-tip="Direct, class and stream chats">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                Messages
+            </a>
+        </nav>
+        <div class="side-bottom">
+            <button class="side-out" type="button" data-signout>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+                Sign out
+            </button>
+        </div>
+    </aside>
+
+    <main>
+        <div class="page-head">
+            <div>
+                <h1>Simulation lab</h1>
+                <p>Run a lab, change one thing, and watch what happens. Works best with internet on.</p>
+            </div>
+        </div>
+
+        <div id="alert" class="banner info" role="status" aria-live="polite">
+            Pick a subject, then pick a lab. Each lab opens inside this page.
+        </div>
+
+        <div class="lab-tabs" id="labTabs" role="tablist" aria-label="Subject"></div>
+        <div class="lab-grid" id="labGrid"></div>
+
+        <figure class="lab-frame" id="labFrame" hidden>
+            <figcaption id="labCaption"></figcaption>
+            <iframe id="labIframe" title="Simulation" loading="lazy"
+                    allowfullscreen referrerpolicy="no-referrer"></iframe>
+        </figure>
+    </main>
+</div>
+
+<footer class="app-foot">
+    <div class="app-foot-inner">
+        <span><strong>Mengo Hub</strong> · Mengo Senior School</span>
+        <span class="spacer"></span>
+        <span>© <span id="year">2026</span></span>
+    </div>
+</footer>
+
+<script src="/js/mhs-client.js"></script>
+<script src="/js/app-shell.js?v=20261209d"></script>
+<script>
+(function () {
+  'use strict';
+
+  // One lab per entry. The slug is the PhET simulation name.
+  var LABS = {
+    Physics: [
+      ['Projectile motion', 'projectile-motion', 'Change the angle and speed, then compare the range with the height.'],
+      ['Forces and motion', 'forces-and-motion-basics', 'Push a crate and watch the net force and the acceleration.'],
+      ['Circuit kit (DC)', 'circuit-construction-kit-dc', 'Build a series and a parallel circuit and compare the current.'],
+      ['Wave interference', 'wave-interference', 'Add two waves and find the places where they cancel.'],
+      ['Balancing act', 'balancing-act', 'Place masses and find the point where the beam turns.'],
+      ['Energy skate park', 'energy-skate-park-basics', 'Follow kinetic and potential energy on the ramp.']
+    ],
+    Chemistry: [
+      ['pH scale', 'ph-scale-basics', 'Test everyday liquids and read the pH value.'],
+      ['Molecule shapes', 'molecule-shapes-basics', 'Build a molecule and see its shape.'],
+      ['Reactants and products', 'reactants-products-and-leftovers', 'Balance a reaction and count what is left over.'],
+      ['Gas properties', 'gas-properties', 'Change temperature and volume and watch the pressure.']
+    ],
+    Biology: [
+      ['Natural selection', 'natural-selection', 'Change the food and see which beak type survives.'],
+      ['Gene expression', 'gene-expression-essentials', 'Switch genes on and off and watch the protein appear.'],
+      ['Neuron', 'neuron', 'Send a signal along the axon and measure the membrane potential.'],
+      ['Eating and exercise', 'eating-and-exercise', 'Balance food and activity and see the weight change.']
+    ],
+    Mathematics: [
+      ['Graphing quadratics', 'graphing-quadratics', 'Move a, b and c and watch the curve change.'],
+      ['Fractions intro', 'fractions-intro', 'Match a fraction to the picture.'],
+      ['Area model algebra', 'area-model-algebra', 'Multiply two binomials with the area model.'],
+      ['Normal modes', 'normal-modes', 'Link pendulums and find the shared frequency.']
+    ]
+  };
+
+  var tabs = document.getElementById('labTabs');
+  var grid = document.getElementById('labGrid');
+  var frame = document.getElementById('labFrame');
+  var iframe = document.getElementById('labIframe');
+  var caption = document.getElementById('labCaption');
+  var subjects = Object.keys(LABS);
+
+  function draw(subject) {
+    tabs.innerHTML = subjects.map(function (name) {
+      return '<button class="lab-tab" role="tab" type="button" data-subject="' + name + '"' +
+        ' aria-selected="' + (name === subject) + '">' + name + '</button>';
+    }).join('');
+
+    grid.innerHTML = LABS[subject].map(function (lab) {
+      return '<button class="lab-card" type="button" data-slug="' + lab[1] + '">' +
+        '<strong>' + lab[0] + '</strong><span>' + lab[2] + '</span></button>';
+    }).join('');
+  }
+
+  function open(slug, title) {
+    iframe.src = 'https://phet.colorado.edu/sims/html/' + slug + '/latest/' + slug + '_en.html';
+    caption.textContent = title + ' — PhET interactive simulation';
+    frame.hidden = false;
+    frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.lab-card').forEach(function (card) {
+      card.setAttribute('aria-current', String(card.dataset.slug === slug));
+    });
+  }
+
+  tabs.addEventListener('click', function (event) {
+    var button = event.target.closest('.lab-tab');
+    if (button) draw(button.dataset.subject);
+  });
+
+  grid.addEventListener('click', function (event) {
+    var card = event.target.closest('.lab-card');
+    if (!card) return;
+    var title = card.querySelector('strong').textContent;
+    open(card.dataset.slug, title);
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+  draw('Physics');
+
+  (async function start() {
+    var user = await MHSApp.requireUser();
+    if (user) MHSApp.showUser(user);
+  })();
+})();
+</script>
+</body>
+</html>

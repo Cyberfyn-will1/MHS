@@ -1,0 +1,10 @@
+/* Mengo Hub landing — Tailwind source.
+ *
+ * Author : Newton Paul
+ * Purpose: Compile the utility classes used by templates/landing/*.html into a
+ *          local file, so the site never depends on a CDN at run time.
+ *
+ * Rebuild: npx @tailwindcss/cli@4.1.17 -i public/landing/src/input.css -o public/landing/css/app.css --minify
+ */
+@import "tailwindcss";
+@source "../../../templates/landing";

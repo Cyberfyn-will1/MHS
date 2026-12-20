@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  MHS sign-in page
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-05
+  Updated: 2026-12-05 - split layout with the construction crew and the
+           HoloCube; the form itself keeps the same ids used by auth.js.
+  Purpose: Sign in, or recover an account with the originally issued password.
+           The cursor swarm and cube appear here and on the home page only.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <meta name="theme-color" content="#070d18">
+    <title>Sign in | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any"><link rel="icon" type="image/png" href="/images/brand/badge-192.png"><link rel="apple-touch-icon" href="/images/brand/badge-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/css/mhs-ui.css">
+    <link rel="stylesheet" href="/css/mhs-fx.css?v=20261205">
+    <link rel="stylesheet" href="/css/landing.css?v=20261205">
+</head>
+<body class="mhs-body lp-body">
+
+<div class="lp-auth-shell">
+    <aside class="lp-auth-art">
+        <a class="mhs-brand" href="/" data-fx="Home">
+            <img class="mhs-brand-badge" src="/images/brand/badge-192.png"
+                 alt="Mengo Senior School badge" width="40" height="40">
+            <span class="mhs-brand-text">Mengo Hub <small>Mengo Senior School</small></span>
+        </a>
+
+        <h2>Your school day, <em>waiting for you.</em></h2>
+        <p>One sign-in for assignments, timetables, summaries, messages and the panels your role needs.</p>
+
+        <ul class="lp-auth-points">
+            <li>A dashboard for every role, one door</li>
+            <li>Sessions live on the server, not in the browser</li>
+            <li>Works offline once installed</li>
+        </ul>
+
+        <div data-cube-inline></div>
+    </aside>
+
+    <div class="lp-auth-main">
+        <main class="mhs-auth" style="min-height:auto;padding:0">
+            <div class="mhs-auth-card">
+                <h1>Welcome back</h1>
+                <p class="sub">Sign in to your Mengo Hub dashboard.</p>
+
+                <div id="alert" class="mhs-alert" role="status" aria-live="polite"></div>
+
+                <form id="loginForm" novalidate>
+                    <div class="mhs-role-tabs" role="tablist" aria-label="Account group">
+                        <button type="button" class="mhs-role-tab active" data-role="student">Student</button>
+                        <button type="button" class="mhs-role-tab" data-role="teacher">Teacher</button>
+                        <button type="button" class="mhs-role-tab" data-role="staff">Staff</button>
+                    </div>
+                    <p class="mhs-hint" id="roleHint" style="margin:-4px 0 12px">
+                        Student: summaries, practice, results and messages.
+                    </p>
+                    <input type="hidden" id="role" name="role" value="student">
+
+                    <div class="mhs-field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" autocomplete="username"
+                               placeholder="e.g. admin" required>
+                    </div>
+
+                    <div class="mhs-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password"
+                               autocomplete="current-password" placeholder="Your password" required>
+                    </div>
+
+                    <button type="submit" class="mhs-btn mhs-btn-primary mhs-btn-block" id="submitBtn">
+                        <span id="btnText">Sign in</span>
+                    </button>
+                </form>
+
+                <p class="mhs-hint" style="margin-top:1rem">
+                    Forgotten your password?
+                    <a href="#" id="showRecovery">Recover with your issued password</a>
+                </p>
+
+                <div id="recoveryPanel" style="display:none;margin-top:1rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1rem">
+                    <p class="mhs-hint">Enter the temporary password the school gave you, then choose a new one.</p>
+                    <div class="mhs-field">
+                        <label for="recoverUsername">Username</label>
+                        <input type="text" id="recoverUsername" autocomplete="username">
+                    </div>
+                    <div class="mhs-field">
+                        <label for="issuedPassword">Original issued password</label>
+                        <input type="password" id="issuedPassword" autocomplete="off">
+                    </div>
+                    <div class="mhs-field">
+                        <label for="recoverNewPassword">New password</label>
+                        <input type="password" id="recoverNewPassword" autocomplete="new-password">
+                    </div>
+                    <button type="button" class="mhs-btn mhs-btn-ghost mhs-btn-block" id="recoverBtn">Reset password</button>
+                </div>
+
+                <p class="mhs-hint" style="margin-top:1.2rem">
+                    <a href="/">&larr; Back to the home page</a>
+                </p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer class="mhs-footer" style="margin-top:0">
+    <div class="mhs-wrap mhs-footer-inner">
+        <div>Mengo Hub School &middot; Mengo, Kampala</div>
+        <div>Made by <strong>Newton Paul</strong> &middot; <span id="year">2026</span></div>
+    </div>
+</footer>
+
+<script src="/js/cube.js?v=20261205"></script>
+<script src="/js/mhs-client.js"></script>
+<script src="/auth.js"></script>
+<script src="/js/swarm.js?v=20261212b"></script>
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

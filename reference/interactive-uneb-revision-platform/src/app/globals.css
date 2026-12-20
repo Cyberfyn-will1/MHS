@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --canvas: #f8f7f4;
+  --surface: #ffffff;
+  --surface-subtle: #f1efea;
+  --surface-scenario: #faf8f3;
+  --border-hairline: #e4e1d9;
+  --ink-primary: #151b23;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --brand: #0f766e;
+  --brand-hover: #0d9488;
+}
+
+.dark {
+  --canvas: #0d1117;
+  --surface: #161b22;
+  --surface-subtle: #11161d;
+  --surface-scenario: #1a212b;
+  --border-hairline: #27313f;
+  --ink-primary: #f0f4f8;
+  --ink-secondary: #9aa7b6;
+  --ink-muted: #6e7b8b;
+  --brand: #2dd4bf;
+  --brand-hover: #5eead4;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink-primary);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* 3D Flashcard Flip Mechanics */
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}
+
+/* Clean print layout for Exam-Ready Summaries */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

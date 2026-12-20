@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<!--
+  MHS messages
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-05
+  Updated: 2026-12-12 - two-pane message screen, class and stream rooms, and
+           chat access that a class teacher grants to a learner.
+  Purpose: A learner talks to staff who allowed the chat, and a class or stream
+           talks in one room. The server works out the room from the signed-in
+           account, so nobody can open another class.
+-->
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <title>Messages | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/badge-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=20261212c">
+    <style>
+        .msg-app {
+            display: grid; grid-template-columns: 278px minmax(0, 1fr);
+            height: calc(100vh - 250px); min-height: 440px;
+            border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+            background: var(--surface); box-shadow: var(--shadow);
+        }
+        .msg-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+        .msg-filters { display: flex; gap: 4px; padding: 10px 10px 6px; }
+        .mchip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+            padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 650; color: var(--ink-2); cursor: pointer; }
+        .mchip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .convos { overflow-y: auto; padding: 4px 6px 10px; display: grid; gap: 1px; align-content: start; }
+        .convo { width: 100%; display: flex; gap: 10px; align-items: center; padding: 9px 8px;
+            border: 0; background: transparent; border-radius: 10px; cursor: pointer;
+            text-align: left; color: var(--ink); font: inherit; }
+        .convo:hover { background: var(--surface-2); }
+        .convo[aria-current="true"] { background: var(--brand-soft); }
+        .convo .avatar { width: 40px; height: 40px; font-size: 12px; flex: none; }
+        .convo-meta { min-width: 0; flex: 1; }
+        .convo-name { font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .convo-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .convo .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+        .msg-chat { display: flex; flex-direction: column; min-height: 0; }
+        .chat-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+        .chat-head .avatar { width: 36px; height: 36px; font-size: 12px; }
+        .chat-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
+        .chat-sub { font-size: 12px; color: var(--muted); }
+        .chat-sub.ok { color: var(--ok); }
+        .chat-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); }
+        .bubble2 { max-width: 72%; padding: 9px 13px; border-radius: 18px; font-size: 13.5px;
+            line-height: 1.5; background: var(--surface); border: 1px solid var(--line); }
+        .bubble2.mine { margin-left: auto; background: var(--brand); color: #fff; border-color: transparent; border-bottom-right-radius: 6px; }
+        .bubble2 .who { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; }
+        .bubble2.mine .who { color: rgba(255, 255, 255, .75); }
+        .bubble2 .at { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; text-align: right; }
+        .bubble2.mine .at { color: rgba(255, 255, 255, .7); }
+        .composer2 { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+        .composer2 input { flex: 1; border: 1px solid var(--line); background: var(--surface-2);
+            color: var(--ink); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; outline: 0; }
+        .composer2 input:focus { border-color: var(--brand); background: var(--surface); }
+        .send-btn { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 0;
+            background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer; }
+        .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .send-btn svg { width: 17px; height: 17px; }
+        .back-btn { display: none; border: 0; background: transparent; color: var(--ink-2);
+            padding: 4px; cursor: pointer; }
+        .back-btn svg { width: 20px; height: 20px; }
+        .grant-btn { margin-left: auto; border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font: inherit;
+            font-size: 12px; font-weight: 650; cursor: pointer; }
+        .grant-btn.on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: var(--ok-soft); }
+        .note-row { padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+        @media (max-width: 820px) {
+            .msg-app { grid-template-columns: minmax(0, 1fr); height: auto; }
+            .back-btn { display: inline-grid; place-items: center; }
+            .msg-list { border-right: 0; border-bottom: 1px solid var(--line); }
+            .convos { max-height: 210px; }
+            .chat-body { min-height: 260px; max-height: 50vh; }
+            body.chat-open .msg-list { display: none; }
+        }
+    </style>
+</head>
+<body class="app">
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/dashboard">
+            <img src="/images/brand/badge-192.png" alt="Mengo Senior School badge" width="36" height="36">
+            <span>
+                <span class="brand-name">Mengo Hub</span><br>
+                <span class="brand-sub">Messages</span>
+            </span>
+        </a>
+        <div class="top-actions">
+            <span class="chip brand hide-sm" data-user-role>Messages</span>
+            <button class="icon-btn" type="button" data-theme-toggle data-tip="Light or dark theme" data-tip-pos="bottom" aria-label="Switch theme">
+                <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+            <div class="pop-wrap">
+                <button class="icon-btn" type="button" data-pop-btn="settingsPop" data-tip="Settings" data-tip-pos="bottom" aria-haspopup="true" aria-expanded="false" aria-label="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
+                </button>
+                <div class="pop" id="settingsPop" hidden>
+                    <div class="pop-label">Appearance</div>
+                    <div class="seg" role="group" aria-label="Theme">
+                        <button type="button" data-theme-set="light">Light</button>
+                        <button type="button" data-theme-set="dark">Dark</button>
+                        <button type="button" data-theme-set="auto">System</button>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item" href="/onboarding">Change password</a>
+                    <a class="pop-item" href="/feedback">Send feedback</a>
+                    <a class="pop-item" href="/admin" data-admin-link hidden>Administration</a>
+                </div>
+            </div>
+            <div class="pop-wrap">
+                <button class="profile-btn" type="button" data-pop-btn="profilePop" aria-haspopup="true" aria-expanded="false" aria-label="Your profile">
+                    <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="pop" id="profilePop" hidden>
+                    <div class="pop-head">
+                        <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                        <div>
+                            <div class="pop-name" data-user-name>Signed in</div>
+                            <div class="pop-role" data-user-role>—</div>
+                            <span class="pop-status">Signed in</span>
+                        </div>
+                    </div>
+                    <div class="pop-rows">
+                        <div class="pop-row"><span>Username</span><span data-user-username>—</span></div>
+                        <div class="pop-row"><span>Class</span><span data-user-class>—</span></div>
+                        <div class="pop-row"><span>Group</span><span data-user-group>—</span></div>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item danger" href="#" data-signout>Sign out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="shell">
+    <aside class="side">
+        <nav class="side-nav" aria-label="Main">
+            <a class="side-link" href="/dashboard" data-tip="Your panels">
+                <svg class="nic" style="--c:#3b82f6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Dashboard
+            </a>
+            <a class="side-link" href="/messages" data-tip="Chats" aria-current="page">
+                <svg class="nic" style="--c:#8b5cf6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                Messages
+            </a>
+            <a class="side-link" href="/subjects" data-nav="subjects" data-tip="Every subject and topic">
+                <svg class="nic" style="--c:#0ea5e9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>
+                Subjects
+            </a>
+            <a class="side-link" href="/study" data-nav="study" data-tip="Topic summaries and practice">
+                <svg class="nic" style="--c:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M8 7h8M8 10.5h5"/></svg>
+                Summaries
+            </a>
+            <a class="side-link" href="/simulations" data-nav="simulations" data-tip="PhET science labs">
+                <svg class="nic" style="--c:#f59e0b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v5.2L5.2 17A2.4 2.4 0 0 0 7.3 20.6h9.4A2.4 2.4 0 0 0 18.8 17L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+                Simulations
+            </a>
+        </nav>
+        <div class="side-bottom">
+            <button class="side-out" type="button" data-signout>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+                Sign out
+            </button>
+        </div>
+    </aside>
+
+    <main>
+        <div class="page-head">
+            <div>
+                <h1>Messages</h1>
+                <p id="subtitle">Your chats.</p>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn btn-quiet btn-sm" id="refreshBtn" type="button">Refresh</button>
+        </div>
+
+        <div id="alert" class="banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="msg-app">
+            <div class="msg-list">
+                <div class="msg-filters" role="group" aria-label="Filter chats">
+                    <button class="mchip" type="button" data-filter="people" aria-pressed="true">People</button>
+                    <button class="mchip" type="button" data-filter="class" aria-pressed="false">My class</button>
+                    <button class="mchip" type="button" data-filter="stream" aria-pressed="false">My stream</button>
+                </div>
+                <div class="convos" id="convos" aria-live="polite">
+                    <p class="note-row">Loading your chats…</p>
+                </div>
+            </div>
+
+            <section class="msg-chat" id="chatPane">
+                <div class="chat-head">
+                    <button class="back-btn" id="backBtn" type="button" aria-label="Back to chats">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <span class="avatar" id="chatAvatar" aria-hidden="true">?</span>
+                    <div>
+                        <div class="chat-name" id="chatName">Pick a chat</div>
+                        <div class="chat-sub" id="chatSub">Choose a person or a room on the left.</div>
+                    </div>
+                    <button class="grant-btn" id="grantBtn" type="button" hidden>Allow chat</button>
+                </div>
+                <div class="chat-body" id="chatBody">
+                    <p class="note-row">No chat open yet.</p>
+                </div>
+                <div class="composer2">
+                    <label class="sr-only" for="message">Your message</label>
+                    <input id="message" type="text" maxlength="2000" autocomplete="off" placeholder="Write a message…">
+                    <button class="send-btn" id="sendBtn" type="button" aria-label="Send message" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12 20 4l-6 16-3-6-7-2Z"/></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<footer class="app-foot">
+    <div class="app-foot-inner">
+        <span><strong>Mengo Hub</strong> · Mengo Senior School</span>
+        <span class="spacer"></span>
+        <span>© <span id="year">2026</span></span>
+    </div>
+</footer>
+
+<script src="/js/mhs-client.js"></script>
+<script src="/js/app-shell.js?v=20261212b"></script>
+<script>
+(function () {
+  'use strict';
+
+  var esc = MHSApp.esc;
+  var alertBox = document.getElementById('alert');
+  var convosEl = document.getElementById('convos');
+  var bodyEl = document.getElementById('chatBody');
+  var input = document.getElementById('message');
+  var sendBtn = document.getElementById('sendBtn');
+  var grantBtn = document.getElementById('grantBtn');
+  var me = null;
+  var isStudent = false;
+  var list = [];
+  var active = null;
+  var filter = 'people';
+
+  function show(message, tone) {
+    alertBox.textContent = message;
+    alertBox.className = 'banner ' + (tone || 'info');
+    alertBox.hidden = false;
+  }
+
+  function initials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+
+  function hue(name) {
+    var h = 0;
+    String(name || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 360; });
+    return h;
+  }
+
+  function avatar(name, cls) {
+    var h = hue(name);
+    return '<span class="avatar ' + (cls || '') + '" style="background:hsl(' + h + ' 68% 92%);color:hsl(' + h + ' 55% 32%)">' +
+      esc(initials(name)) + '</span>';
+  }
+
+  function when(value) {
+    if (!value) return '';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    var same = d.toDateString() === new Date().toDateString();
+    return same
+      ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  /* ------------------------------------------------------------- the list */
+  function drawList() {
+    var rows = list.filter(function (c) {
+      if (filter === 'people') return c.type === 'dm';
+      return c.type === 'room' && c.room === filter;
+    });
+
+    if (!rows.length) {
+      convosEl.innerHTML = '<p class="note-row">' + (filter === 'people'
+        ? (isStudent
+          ? 'No staff member has allowed chat with you yet. Ask your class teacher.'
+          : 'No learners found for your class.')
+        : 'This room needs a class on your account.') + '</p>';
+      return;
+    }
+
+    convosEl.innerHTML = rows.map(function (c, i) {
+      var key = c.type + ':' + (c.id || c.room);
+      return '<button class="convo" type="button" data-key="' + esc(key) + '"' +
+        ' aria-current="' + (active && active.key === key ? 'true' : 'false') + '">' +
+        avatar(c.name) +
+        '<span class="convo-meta"><span class="convo-name">' + esc(c.name) + '</span>' +
+        '<span class="convo-sub">' + esc(c.sub || '') + '</span></span>' +
+        (c.type === 'dm' && c.granted ? '<span class="dot" title="Chat allowed"></span>' : '') +
+        '</button>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------- messages */
+  function drawMessages(messages) {
+    if (!messages.length) {
+      bodyEl.innerHTML = '<p class="note-row">No message yet. Write the first one below.</p>';
+      return;
+    }
+    bodyEl.innerHTML = messages.map(function (m) {
+      var mine = m.sender_id === (me && me.id);
+      var name = m.sender_name || m.sender_role || (mine ? 'You' : 'Member');
+      return '<div class="bubble2' + (mine ? ' mine' : '') + '">' +
+        '<span class="who">' + esc(mine ? 'You' : name) + '</span>' +
+        esc(m.message) +
+        '<span class="at">' + esc(when(m.created_at)) + '</span></div>';
+    }).join('');
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  function openChat(item) {
+    active = item;
+    active.key = item.type + ':' + (item.id || item.room);
+    document.body.classList.add('chat-open');
+    document.getElementById('chatName').textContent = item.name;
+    document.getElementById('chatSub').textContent = item.sub || '';
+    document.getElementById('chatSub').className = 'chat-sub';
+    document.getElementById('chatAvatar').outerHTML =
+      avatar(item.name).replace('class="avatar ', 'id="chatAvatar" class="avatar ');
+    document.getElementById('subtitle').textContent = item.type === 'dm'
+      ? 'Private chat. Only you two can read it.'
+      : 'Everyone in this room sees the messages.';
+    sendBtn.disabled = false;
+    drawList();
+    loadMessages();
+  }
+
+  async function loadMessages() {
+    if (!active) return;
+    bodyEl.innerHTML = '<p class="note-row">Loading…</p>';
+    try {
+      if (active.type === 'room') {
+        var room = await MHS.api('/api/class-chat?room=' + encodeURIComponent(active.room));
+        if (room.message && !(room.messages || []).length) {
+          bodyEl.innerHTML = '<p class="note-row">' + esc(room.message) + '</p>';
+        } else {
+          drawMessages(room.messages || []);
+        }
+        grantBtn.hidden = true;
+      } else {
+        var ids = isStudent
+          ? 'student_id=' + encodeURIComponent(me.id) + '&teacher_id=' + encodeURIComponent(active.id)
+          : 'student_id=' + encodeURIComponent(active.id) + '&teacher_id=' + encodeURIComponent(me.id);
+        var thread = await MHS.api('/api/messages?' + ids);
+        drawMessages(thread.messages || []);
+        grantBtn.hidden = isStudent || !active.staffCanGrant;
+        grantBtn.textContent = active.granted ? 'Chat allowed' : 'Allow chat';
+        grantBtn.classList.toggle('on', !!active.granted);
+        document.getElementById('chatSub').textContent = active.granted
+          ? 'Chat allowed · private'
+          : (isStudent ? 'Waiting for your teacher to allow chat' : 'Chat not allowed yet');
+        document.getElementById('chatSub').className = 'chat-sub' + (active.granted ? ' ok' : '');
+      }
+      alertBox.hidden = true;
+    } catch (error) {
+      bodyEl.innerHTML = '<p class="note-row">' + esc((error && error.message) || 'This chat could not load.') + '</p>';
+    }
+  }
+
+  async function send() {
+    var text = input.value.trim();
+    if (!text) return;
+    if (!active) { show('Pick a chat first.', 'warn'); return; }
+    sendBtn.disabled = true;
+    try {
+      if (active.type === 'room') {
+        await MHS.api('/api/class-chat', { method: 'POST', body: { room: active.room, message: text } });
+      } else {
+        var payload = isStudent
+          ? { student_id: me.id, teacher_id: active.id, message: text }
+          : { student_id: active.id, teacher_id: me.id, message: text };
+        await MHS.api('/api/messages', { method: 'POST', body: payload });
+      }
+      input.value = '';
+      await loadMessages();
+    } catch (error) {
+      show((error && error.message) || 'Message was not sent.', 'warn');
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------- allow / stop */
+  grantBtn.addEventListener('click', async function () {
+    if (!active || active.type !== 'dm') return;
+    grantBtn.disabled = true;
+    try {
+      var res = await MHS.api('/api/chat-permissions', {
+        method: 'POST',
+        body: { student_id: active.id, granted: !active.granted }
+      });
+      active.granted = !!res.granted;
+      var row = list.find(function (c) { return c.type === 'dm' && c.id === active.id; });
+      if (row) row.granted = active.granted;
+      show(res.message || 'Saved.', 'info');
+      await loadMessages();
+      drawList();
+    } catch (error) {
+      show((error && error.message) || 'Could not change the chat setting.', 'warn');
+    } finally {
+      grantBtn.disabled = false;
+    }
+  });
+
+  /* --------------------------------------------------------------- boot */
+  async function loadContacts() {
+    list = [];
+    var staffCanGrant = false;
+
+    if (isStudent) {
+      var data = await MHS.api('/api/chat-permissions');
+      (data.granted || []).forEach(function (row) {
+        list.push({
+          type: 'dm', id: row.staff_id, name: row.fullname || 'Staff',
+          sub: row.role || 'Staff', granted: true, staffCanGrant: false
+        });
+      });
+    } else {
+      var perm = await MHS.api('/api/chat-permissions');
+      staffCanGrant = !!perm.can_grant;
+      var learners = perm.students || [];
+      learners.forEach(function (row) {
+        list.push({
+          type: 'dm', id: row.id, name: row.fullname || 'Learner',
+          sub: [row.class, row.stream].filter(Boolean).join(' · ') || 'Learner',
+          granted: !!row.granted, staffCanGrant: staffCanGrant
+        });
+      });
+    }
+
+    var klass = (me.class || '').trim();
+    if (klass && klass.toLowerCase() !== 'all') {
+      list.push({ type: 'room', room: 'class', name: 'My class', sub: 'Class ' + klass });
+      list.push({ type: 'room', room: 'stream', name: 'My stream', sub: 'Stream ' + klass });
+    }
+  }
+
+  convosEl.addEventListener('click', function (event) {
+    var btn = event.target.closest('.convo');
+    if (!btn) return;
+    var item = list.find(function (c) {
+      return c.type + ':' + (c.id || c.room) === btn.dataset.key;
+    });
+    if (item) openChat(item);
+  });
+
+  document.querySelectorAll('.mchip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      filter = chip.dataset.filter;
+      document.querySelectorAll('.mchip').forEach(function (other) {
+        other.setAttribute('aria-pressed', String(other === chip));
+      });
+      if (filter !== 'people') {
+        var room = list.find(function (c) { return c.type === 'room' && c.room === filter; });
+        if (room) openChat(room);
+      }
+      drawList();
+    });
+  });
+
+  document.getElementById('backBtn').addEventListener('click', function () {
+    document.body.classList.remove('chat-open');
+  });
+  document.getElementById('sendBtn').addEventListener('click', send);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); send(); }
+  });
+  document.getElementById('refreshBtn').addEventListener('click', function () {
+    if (active) loadMessages();
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  (async function start() {
+    me = await MHSApp.requireUser();
+    if (!me) return;
+    isStudent = me.role === 'student' || me.group === 'student';
+    MHSApp.showUser(me);
+    try {
+      await loadContacts();
+      drawList();
+      var room = list.find(function (c) { return c.type === 'room' && c.room === 'class'; });
+      if (room) openChat(room);
+    } catch (error) {
+      show((error && error.message) || 'Could not load your chats.', 'warn');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

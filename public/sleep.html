@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  MHS night page
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-09
+  Purpose: Shown from 11:10 PM to 5:30 AM. The portal closes for the night so
+           learners sleep; this page says when it opens again.
+-->
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <title>Good night | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/badge-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=20261209f">
+    <style>
+        .night { max-width: 560px; margin: 8vh auto; padding: 0 20px; text-align: center; }
+        .night img { width: 58px; height: 58px; }
+        .night h1 { font-size: 30px; margin: 16px 0 8px; }
+        .night p { color: var(--muted); line-height: 1.7; }
+        .night .clock { font-size: 38px; font-weight: 750; letter-spacing: -0.02em; margin: 18px 0 6px; }
+        .night .hint { font-size: 13px; }
+        .night .tips { text-align: left; margin: 24px auto 0; max-width: 420px; }
+    </style>
+</head>
+<body class="app">
+
+<main class="night">
+    <img src="/images/brand/badge-192.png" alt="Mengo Senior School badge">
+    <h1>Go and sleep.</h1>
+    <p id="message">The portal is closed for the night. It opens again at 5:30 AM.</p>
+
+    <div class="clock" id="countdown">--:--:--</div>
+    <p class="hint">until the portal opens again</p>
+
+    <ul class="items tips" id="tips"></ul>
+
+    <p class="hint" style="margin-top:28px">
+        <a href="#" id="retry">Try again</a> ·
+        <a href="#" id="signout">Sign out</a>
+    </p>
+</main>
+
+<script src="/js/mhs-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var message = document.getElementById('message');
+  var countdown = document.getElementById('countdown');
+  var tips = document.getElementById('tips');
+  var reopenAt = null;
+
+  function tick() {
+    if (!reopenAt) return;
+    var left = Math.max(0, new Date(reopenAt).getTime() - Date.now());
+    var total = Math.floor(left / 1000);
+    var hours = String(Math.floor(total / 3600)).padStart(2, '0');
+    var minutes = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+    var seconds = String(total % 60).padStart(2, '0');
+    countdown.textContent = hours + ':' + minutes + ':' + seconds;
+    if (left === 0) window.location.href = '/login';
+  }
+
+  async function load() {
+    try {
+      var data = await MHS.api('/api/wellbeing');
+      if (data.phase !== 'closed') { window.location.href = '/dashboard'; return; }
+      message.textContent = data.message;
+      reopenAt = data.reopen_at;
+      tips.innerHTML = (data.reminders || []).map(function (item) {
+        return '<li><span class="t">' + item.text + '</span></li>';
+      }).join('');
+      tick();
+      setInterval(tick, 1000);
+    } catch (error) {
+      countdown.textContent = '5:30 AM';
+    }
+  }
+
+  document.getElementById('retry').addEventListener('click', function (event) {
+    event.preventDefault();
+    window.location.reload();
+  });
+  document.getElementById('signout').addEventListener('click', function (event) {
+    event.preventDefault();
+    MHS.logout();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

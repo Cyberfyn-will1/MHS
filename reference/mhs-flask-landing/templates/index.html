@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo, section_title, stat_card %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div>
+  <!-- hero -->
+  <section class="blueprint-bg relative overflow-hidden text-slate-100" data-mhs-section="Home">
+    <div class="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:pt-24">
+      <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <div class="flex items-center gap-4">
+            {{ logo(56) }}
+            <div>
+              <h1 class="text-3xl font-bold tracking-tight text-white" data-mhs="text">Mengo-Hub</h1>
+              <p class="text-sm text-slate-400">School Management Portal</p>
+            </div>
+          </div>
+          <h2 id="hero-title" class="mt-8 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl" data-mhs="text">Welcome to Mengo Secondary School Hub</h2>
+          <p class="mt-5 max-w-xl text-lg text-slate-300">
+            Access your
+            <span class="inline-block min-w-[7.2ch] rounded-md bg-white/10 px-1.5 font-semibold text-cyan-200"
+                  data-mhs-edit='["dashboard","assignments","timetable","teachers","updates"]' data-mhs-after="#hero-title">dashboard</span>,
+            assignments, timetable, and communicate with teachers — all in one place.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" data-mhs="button" data-open-role>Get Started</button>
+            <a href="/login" class="btn btn-secondary" data-mhs="button">Go to Login</a>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+            <span>Founded 1895</span><span class="h-1 w-1 rounded-full bg-slate-600"></span>
+            <span>Uganda's oldest secondary school</span><span class="h-1 w-1 rounded-full bg-slate-600"></span>
+            <span>Students · Teachers · Administration</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          {% for f in features %}
+          <div id="feature-{{ loop.index }}" class="rounded-xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm transition hover:bg-white/[0.1]" data-mhs="frame"
+               {% if loop.index == 2 %}data-mhs-copy-from="#feature-1"{% elif loop.index == 4 %}data-mhs-copy-from="#feature-3"{% endif %}>
+            <span class="text-3xl" data-mhs-field="icon">{{ f.icon }}</span>
+            <h3 class="mt-3 text-base font-semibold text-white" data-mhs-field="title">{{ f.title }}</h3>
+            <p class="mt-1 text-sm text-slate-400" data-mhs-field="desc">{{ f.desc }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- stats -->
+  <section class="relative z-10 mx-auto -mt-10 max-w-7xl px-4 sm:px-6" data-mhs-section="At a glance">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{% for s in stats %}{{ stat_card(s) }}{% endfor %}</div>
+  </section>
+
+  <!-- about -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6" data-mhs-section="About">
+    <div class="grid items-center gap-12 lg:grid-cols-2">
+      <div>
+        {{ section_title("One hub for the whole school", "Everything a school day needs, in one place",
+           "Mengo Hub brings assignments, timetables, teacher consultations, documents, announcements and administration together — for students, teachers and the headteacher's office.") }}
+        <ul class="space-y-3">
+          {% for t, d in about %}
+          <li class="flex gap-3 rounded-lg border border-slate-200 bg-white p-3" data-mhs="frame">
+            <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-600 text-xs text-white">✓</span>
+            <div><div class="font-semibold text-slate-900">{{ t }}</div><div class="text-sm text-slate-600">{{ d }}</div></div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="relative">
+        <img src="{{ url_for('static', filename='images/campus.jpg') }}" alt="Mengo Senior School campus" class="aspect-[4/3] w-full rounded-2xl object-cover shadow-xl" data-mhs="image" />
+        <div class="absolute -bottom-5 -left-5 hidden rounded-xl border border-slate-200 bg-white p-4 shadow-lg sm:block" data-mhs="frame">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Since</div>
+          <div class="text-2xl font-bold text-slate-900">1895</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="mx-auto max-w-7xl border-slate-200" data-mhs="divider" />
+
+  <!-- timetable + updates -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6" data-mhs-section="Timetable">
+    {{ section_title("Live preview", "Today's timetable and school updates", "A glimpse of what students see after logging in.") }}
+    <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div class="mhs-card overflow-hidden" data-mhs="panel">
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+          <h3 class="font-semibold text-slate-900">S4 East — Monday</h3>
+          <span class="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">Term 2</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm" data-mhs="table">
+            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-5 py-2.5">Time</th><th class="px-5 py-2.5">Subject</th><th class="px-5 py-2.5">Teacher</th><th class="px-5 py-2.5">Room</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for r in timetable %}
+              <tr class="hover:bg-slate-50">
+                <td class="px-5 py-2.5 font-medium text-slate-700">{{ r.time }}</td>
+                <td class="px-5 py-2.5 text-slate-900">{{ r.subject }}</td>
+                <td class="px-5 py-2.5 text-slate-600">{{ r.teacher }}</td>
+                <td class="px-5 py-2.5 text-slate-600">{{ r.room }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mhs-card p-5" data-mhs="panel">
+        <div class="flex items-center justify-between"><h3 class="font-semibold text-slate-900">Updates</h3><span class="text-xs text-slate-500">School news</span></div>
+        <ul class="mt-4 space-y-3">
+          {% for u in updates %}
+          <li class="rounded-lg border border-slate-200 p-3" data-mhs="frame">
+            <div class="flex items-center justify-between gap-2"><div class="font-medium text-slate-900">{{ u.title }}</div><span class="shrink-0 text-[11px] text-slate-500">{{ u.date }}</span></div>
+            <p class="mt-1 min-h-[2.6em] text-sm text-slate-600"
+               {% if loop.first %}data-mhs-edit='["Sports day moved to Saturday 10:00 at the main field.","Sports day is on Friday at 2:00 PM — main field."]'{% endif %}>{{ u.body }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6" data-mhs-section="Get started">
+    <div class="blueprint-bg relative overflow-hidden rounded-2xl px-6 py-14 text-center text-white sm:px-12" data-mhs="panel">
+      <h2 class="text-3xl font-bold tracking-tight" data-mhs="text">Ready to open your dashboard?</h2>
+      <p class="mx-auto mt-3 max-w-xl text-slate-300">Students and teachers sign in with their school ID. Administrators use the admin panel.</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="/login" class="btn btn-primary" data-mhs="button">Go to Login</a>
+        <a href="/features" class="btn btn-secondary" data-mhs="button">Explore features</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modal %}
+<div id="role-modal" hidden class="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-2xl" role="dialog" aria-label="Select your role">
+    <h2 class="text-xl font-bold text-slate-900">Select Your Role</h2>
+    <p class="mt-1 text-sm text-slate-600">Choose whether you are a student or teacher</p>
+    <div class="mt-5 grid grid-cols-2 gap-3">
+      <a href="/login?role=student" class="rounded-xl border border-slate-200 p-5 text-slate-800 hover:border-blue-400 hover:bg-blue-50"><div class="text-3xl">👨‍🎓</div><div class="mt-2 font-semibold">Student</div></a>
+      <a href="/login?role=teacher" class="rounded-xl border border-slate-200 p-5 text-slate-800 hover:border-blue-400 hover:bg-blue-50"><div class="text-3xl">👩‍🏫</div><div class="mt-2 font-semibold">Teacher</div></a>
+    </div>
+    <button type="button" class="mt-4 text-sm font-medium text-blue-600 hover:underline" data-close-role>Cancel</button>
+  </div>
+</div>
+{% endblock %}

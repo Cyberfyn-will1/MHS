@@ -1,0 +1,388 @@
+{
+  "mathematics-olevel": [
+    {
+      "id": "mat-composite-vat",
+      "title": "Composite functions at a school shop",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Composite functions", "Percentage change"],
+      "scenario": "A school shop prices a geometry set at p shillings. Government VAT of 18% is added, then a 5% cash discount is taken on the new total, and finally a flat delivery fee of UGX 3,000 is added. A parent buys one set marked UGX 50,000 and asks for the final bill.",
+      "ask": [
+        "Write the two functions for VAT and for the cash discount.",
+        "Form one composite function for the final price, including delivery.",
+        "Calculate the final price of the UGX 50,000 set.",
+        "Explain why the order of the steps changes the answer."
+      ],
+      "steps": [
+        {"name": "Name the first function", "text": "VAT adds 18%, so V(p) = 1.18p. The mark price p is the input."},
+        {"name": "Name the second function", "text": "The cash discount takes 5% off the taxed total, so D(x) = 0.95x."},
+        {"name": "Form the composite", "text": "Tax first, discount second, delivery last: F(p) = 0.95(1.18p) + 3000."},
+        {"name": "Substitute", "text": "F(50000) = 0.95 x 59,000 + 3,000 = 56,050 + 3,000 = UGX 59,050."},
+        {"name": "Check the order", "text": "If delivery were taxed, the fee would also attract VAT and the bill would be higher. Multiplying the percentages in a different order gives the same tax-and-discount part, but adding the fee before a percentage does not."}
+      ],
+      "answer": "F(p) = 0.95(1.18p) + 3000, so the parent pays UGX 59,050.",
+      "terms": ["composite function", "percentage", "order of operations"]
+    },
+    {
+      "id": "mat-tower-wire",
+      "title": "Guy wire for a communication mast",
+      "class": "S3",
+      "term": 2,
+      "focus": ["Trigonometry", "Pythagoras and cost"],
+      "scenario": "An inspector stands 40 m from the foot of a vertical mast on level ground. The angle of elevation to the top of the mast is 38 degrees. A guy wire will run from her feet to the top, and the supplier adds 10% extra length for anchoring. Wire costs UGX 12,000 per metre.",
+      "ask": [
+        "Calculate the height of the mast.",
+        "Calculate the length of wire needed before the allowance.",
+        "Add the 10% allowance and find the cost.",
+        "State one assumption you made."
+      ],
+      "steps": [
+        {"name": "Sketch and label", "text": "The ground distance 40 m is adjacent to the 38 degree angle. The mast height h is opposite."},
+        {"name": "Use the tangent ratio", "text": "tan 38 = h / 40, so h = 40 tan 38 = 31.25 m."},
+        {"name": "Find the wire", "text": "The wire is the hypotenuse: L = 40 / cos 38 = 50.76 m."},
+        {"name": "Add the allowance", "text": "1.10 x 50.76 = 55.84 m of wire must be bought."},
+        {"name": "Cost it", "text": "55.84 x 12,000 = UGX 670,080, about UGX 670,000."},
+        {"name": "State the assumption", "text": "The ground is level and the mast is vertical, so the triangle really is right-angled."}
+      ],
+      "answer": "Height 31.25 m, wire 55.84 m with allowance, cost about UGX 670,000.",
+      "terms": ["angle of elevation", "tangent", "hypotenuse"]
+    }
+  ],
+  "physics-olevel": [
+    {
+      "id": "phy-salon-load",
+      "title": "Overloaded socket in a Wandegeya salon",
+      "class": "S3",
+      "term": 1,
+      "focus": ["Electrical power", "Fuse and cable rating"],
+      "scenario": "A salon owner plugs three 1,200 W hair dryers and a 2,000 W kettle into one 13 A extension cable. The supply is 240 V. The plug becomes hot and the circuit breaker keeps tripping.",
+      "ask": [
+        "Calculate the total power and the current drawn.",
+        "Explain why the 13 A cable is unsuitable.",
+        "Recommend a safe arrangement, with a fuse rating.",
+        "Explain why a fuse protects the cable."
+      ],
+      "steps": [
+        {"name": "Add the power", "text": "P = 3 x 1,200 + 2,000 = 5,600 W."},
+        {"name": "Find the current", "text": "I = P / V = 5,600 / 240 = 23.3 A."},
+        {"name": "Compare with the cable", "text": "23.3 A is well above the 13 A rating, so the cable overheats. Heat raises resistance and can melt insulation."},
+        {"name": "Recommend", "text": "Use separate circuits for the dryers and the kettle, or one 32 A circuit with 4 mm squared cable. Fit a 25 A or 32 A breaker that matches the cable."},
+        {"name": "Explain the fuse", "text": "A fuse is a thin wire in series. It melts when the current exceeds its rating, breaking the circuit before the cable reaches a dangerous temperature."}
+      ],
+      "answer": "5,600 W and 23.3 A. The 13 A cable is overloaded; use separate circuits or a 32 A circuit with 4 mm squared cable.",
+      "terms": ["power", "current", "fuse rating", "parallel circuit"]
+    },
+    {
+      "id": "phy-boda-braking",
+      "title": "Stopping distance for a boda boda",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Motion equations", "Friction"],
+      "scenario": "A boda boda travels at 40 km/h near a trading centre. The rider's reaction time is 0.8 s and the brakes give a deceleration of 6 m/s squared on a dry road, but only 4 m/s squared when wet.",
+      "ask": [
+        "Convert the speed to m/s.",
+        "Calculate the distance travelled during the reaction time.",
+        "Calculate the braking distance on each surface.",
+        "Recommend a safe speed limit for the wet season."
+      ],
+      "steps": [
+        {"name": "Convert units", "text": "40 km/h = 40 x 1000 / 3600 = 11.1 m/s."},
+        {"name": "Reaction distance", "text": "s = vt = 11.1 x 0.8 = 8.9 m."},
+        {"name": "Braking distance, dry", "text": "v squared = 2as gives s = 11.1 squared / (2 x 6) = 10.3 m. Total 19.2 m."},
+        {"name": "Braking distance, wet", "text": "s = 11.1 squared / (2 x 4) = 15.4 m. Total 24.3 m."},
+        {"name": "Recommend", "text": "The wet stopping distance grows by about 5 m. A 30 km/h limit near the trading centre keeps the total near 14 m, which fits before a pedestrian crossing."}
+      ],
+      "answer": "Dry: about 19 m. Wet: about 24 m. Lower the limit to 30 km/h in the wet season.",
+      "terms": ["reaction distance", "deceleration", "uniform acceleration"]
+    }
+  ],
+  "chemistry-olevel": [
+    {
+      "id": "chem-neutralise-waste",
+      "title": "Neutralising acidic wastewater",
+      "class": "S4",
+      "term": 2,
+      "focus": ["Neutralisation", "Mole calculations"],
+      "scenario": "A small workshop releases 25 litres of waste acid that needs 0.10 mol/dm3 sodium hydroxide. A titration shows 25.0 cm3 of the acid needs 31.25 cm3 of the alkali to reach the end point. The acid is monobasic.",
+      "ask": [
+        "Write the balanced equation.",
+        "Calculate the moles of alkali used.",
+        "Calculate the concentration of the acid.",
+        "Calculate the mass of sodium hydroxide needed for 25 litres."
+      ],
+      "steps": [
+        {"name": "Write the equation", "text": "HCl + NaOH gives NaCl + H2O, a 1:1 ratio."},
+        {"name": "Moles of alkali", "text": "n = cV = 0.10 x 0.03125 = 0.003125 mol."},
+        {"name": "Moles of acid", "text": "The ratio is 1:1, so the acid also has 0.003125 mol in 0.0250 dm3."},
+        {"name": "Concentration", "text": "c = n / V = 0.003125 / 0.0250 = 0.125 mol/dm3."},
+        {"name": "Mass for 25 litres", "text": "Moles needed = 0.125 x 25 = 3.125 mol. Mass = 3.125 x 40 = 125 g of NaOH."},
+        {"name": "Check", "text": "Use the burette reading to two decimal places and repeat the titration; one reading is not enough for a reliable result."}
+      ],
+      "answer": "Acid concentration 0.125 mol/dm3; 125 g of NaOH neutralises 25 litres.",
+      "terms": ["neutralisation", "titration", "concentration", "mole"]
+    },
+    {
+      "id": "chem-fertiliser-n",
+      "title": "Which fertiliser gives cheaper nitrogen?",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Percentage composition", "Cost comparison"],
+      "scenario": "A cooperative can buy ammonium sulphate, (NH4)2SO4, at UGX 90,000 per 50 kg bag, or urea, CO(NH2)2, at UGX 130,000 per 50 kg bag. They want the cheapest source of nitrogen per kilogram.",
+      "ask": [
+        "Calculate the percentage of nitrogen in each fertiliser.",
+        "Calculate the kilograms of nitrogen in one bag of each.",
+        "Find the cost per kilogram of nitrogen.",
+        "Recommend one fertiliser and give one other factor."
+      ],
+      "steps": [
+        {"name": "Find formula masses", "text": "(NH4)2SO4 has mass 132; CO(NH2)2 has mass 60."},
+        {"name": "Percentage nitrogen", "text": "Ammonium sulphate: 28/132 = 21.2%. Urea: 28/60 = 46.7%."},
+        {"name": "Nitrogen per bag", "text": "Ammonium sulphate: 0.212 x 50 = 10.6 kg. Urea: 0.467 x 50 = 23.3 kg."},
+        {"name": "Cost per kg N", "text": "Ammonium sulphate: 90,000 / 10.6 = UGX 8,491. Urea: 130,000 / 23.3 = UGX 5,579."},
+        {"name": "Recommend", "text": "Urea is cheaper per kilogram of nitrogen. Also consider sulphur supply, soil pH and storage, because urea loses ammonia if it is left open."}
+      ],
+      "answer": "Urea at about UGX 5,580 per kg N is cheaper than ammonium sulphate at about UGX 8,490.",
+      "terms": ["relative formula mass", "percentage composition", "limiting nutrient"]
+    }
+  ],
+  "biology-olevel": [
+    {
+      "id": "bio-maize-yield",
+      "title": "Why the maize is short and yellow",
+      "class": "S3",
+      "term": 2,
+      "focus": ["Photosynthesis", "Mineral nutrition"],
+      "scenario": "A farmer in Iganga plants maize on the same plot for four seasons. Plants are short, older leaves turn yellow from the tip, and yields fall each season. Rainfall was normal and there were no pests.",
+      "ask": [
+        "Name the process affected and its word equation.",
+        "Suggest the mineral deficiency that matches the leaf symptom.",
+        "Explain how repeated cropping causes the problem.",
+        "Recommend two practical remedies."
+      ],
+      "steps": [
+        {"name": "Name the process", "text": "Photosynthesis: carbon dioxide + water, using light and chlorophyll, gives glucose + oxygen."},
+        {"name": "Match the symptom", "text": "Yellowing of older leaves first is typical of nitrogen deficiency, because nitrogen is mobile and moves to new leaves."},
+        {"name": "Explain the cause", "text": "Each harvest removes nitrogen in the grain. Continuous maize without replacement depletes the soil."},
+        {"name": "Check other factors", "text": "Rainfall and pests were normal, so water and pest damage are not the main limit. Light is present, but few leaves means less light captured."},
+        {"name": "Recommend", "text": "Apply a nitrogen fertiliser or manure, rotate with beans or groundnuts to fix nitrogen, and test the soil before the next season."}
+      ],
+      "answer": "Nitrogen deficiency limits photosynthesis. Add nitrogen, rotate with legumes, and test the soil.",
+      "terms": ["photosynthesis", "nitrogen", "chlorophyll", "crop rotation"]
+    },
+    {
+      "id": "bio-sickle-cell",
+      "title": "Counselling a family about sickle cell",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Genetics", "Probability"],
+      "scenario": "Both parents are carriers of the sickle cell trait (AS). They already have one child with the disease and ask what the chance is for the next child, and why the first child was affected.",
+      "ask": [
+        "Draw a genetic cross for AS x AS.",
+        "State the possible genotypes and their ratio.",
+        "Explain the probability for the next child.",
+        "Explain why the trait persists in the population."
+      ],
+      "steps": [
+        {"name": "Set the cross", "text": "Each parent gives one allele: A or S. The four boxes are AA, AS, AS, SS."},
+        {"name": "Genotype ratio", "text": "1 AA : 2 AS : 1 SS."},
+        {"name": "Phenotypes", "text": "AA is normal, AS is a carrier, SS has sickle cell disease. So 1 in 4, or 25%, is affected."},
+        {"name": "Answer the family", "text": "Each pregnancy is independent, so the chance stays 25% even after an affected child."},
+        {"name": "Explain persistence", "text": "Carriers (AS) survive malaria better than AA in some regions, so the S allele is kept in the population by natural selection."}
+      ],
+      "answer": "25% chance of an affected child; carriers keep the allele because of malaria resistance.",
+      "terms": ["allele", "genotype", "carrier", "natural selection"]
+    }
+  ],
+  "english-language-olevel": [
+    {
+      "id": "eng-report-water",
+      "title": "Write the report on the school water shortage",
+      "class": "S3",
+      "term": 2,
+      "focus": ["Report writing", "Audience and tone"],
+      "scenario": "Your class surveyed 120 students about water at school. 78 said the taps are dry by midday, 64 carry water from home, and 41 reported stomach upsets last term. The head teacher asks for a one-page report with recommendations.",
+      "ask": [
+        "State the audience, purpose and format.",
+        "Write the findings with the figures.",
+        "Recommend two actions.",
+        "Explain the tone you used."
+      ],
+      "steps": [
+        {"name": "Plan for the reader", "text": "Audience: the head teacher. Purpose: inform and recommend. Format: title, introduction, findings, recommendations, conclusion, signature."},
+        {"name": "Select the evidence", "text": "Use the three figures as percentages: 65% find taps dry, 53% carry water, 34% reported illness."},
+        {"name": "Report, do not narrate", "text": "Write 'About two thirds of students (65%) said taps are dry by midday', not 'We asked people and it was bad'."},
+        {"name": "Make the recommendation usable", "text": "Suggest a 10,000 litre storage tank and a daily cleaning roster with named classes. Each recommendation must follow from a finding."},
+        {"name": "Check tone", "text": "Formal, impersonal and factual. No slang, no exaggeration, and no blaming of named staff."}
+      ],
+      "answer": "A formal report that turns each figure into a finding and each finding into one practical recommendation.",
+      "terms": ["audience", "purpose", "findings", "recommendation", "formal tone"]
+    },
+    {
+      "id": "eng-phones-debate",
+      "title": "Should phones be allowed at school?",
+      "class": "S4",
+      "term": 3,
+      "focus": ["Argumentative writing", "Counter-argument"],
+      "scenario": "Your school debate motion is: 'Phones should be allowed in secondary schools.' You must oppose the motion in 350 words using at least two reasons and one counter-argument.",
+      "ask": [
+        "State your position in one sentence.",
+        "Give two reasons with evidence.",
+        "State the opposing view and answer it.",
+        "Write the conclusion."
+      ],
+      "steps": [
+        {"name": "Take a clear position", "text": "Phones should stay out of lessons because they reduce attention and increase theft."},
+        {"name": "Support each reason", "text": "Reason 1: studies link notifications to lost focus. Reason 2: expensive phones create theft and bullying."},
+        {"name": "Answer the other side", "text": "Supporters say phones help research. Answer: the school computer lab already gives supervised access without distraction."},
+        {"name": "Choose strong linking words", "text": "Use 'firstly', 'moreover', 'however', 'therefore' to show the shape of the argument."},
+        {"name": "Conclude with the ask", "text": "Restate the position and propose a rule: phones kept in the office during lessons, collected after school."}
+      ],
+      "answer": "A structured argument: position, two supported reasons, one refuted counter-argument, and a practical rule.",
+      "terms": ["thesis", "evidence", "counter-argument", "refutation"]
+    }
+  ],
+  "geography-olevel": [
+    {
+      "id": "geo-kampala-flood",
+      "title": "Flooding in a growing Kampala suburb",
+      "class": "S3",
+      "term": 2,
+      "focus": ["Drainage", "Urban land use"],
+      "scenario": "A suburb of 2 km squared receives 60 mm of rain in two hours. Drains are blocked with plastic, and houses have been built on a wetland. Residents report flooding after every heavy storm.",
+      "ask": [
+        "Calculate the volume of rain that fell.",
+        "Explain two human causes of the flooding.",
+        "Suggest two physical causes.",
+        "Recommend a plan for the local council."
+      ],
+      "steps": [
+        {"name": "Calculate runoff potential", "text": "2 km squared = 2,000,000 m squared. Volume = 0.060 m x 2,000,000 = 120,000 m cubed, about 120 million litres."},
+        {"name": "Human causes", "text": "Blocked drains stop water moving, and building on the wetland removes natural storage."},
+        {"name": "Physical causes", "text": "Heavy rainfall in a short time exceeds drain capacity, and the flat clay surface has low infiltration."},
+        {"name": "Plan the response", "text": "Clear and widen drains before the wet season, enforce the wetland building ban, and add permeable parking and soak pits."},
+        {"name": "Justify", "text": "The calculation shows why storage and drainage, not only cleaning, are needed."}
+      ],
+      "answer": "About 120,000 m cubed of rain. Blocked drains and wetland building are the main human causes.",
+      "terms": ["runoff", "drainage basin", "wetland", "infiltration"]
+    },
+    {
+      "id": "geo-population-growth",
+      "title": "Planning services for a fast-growing town",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Population growth", "Urban services"],
+      "scenario": "A town of 180,000 people grows at 4.5% a year. Its only health centre has 40 beds and the secondary school has 600 places. The district asks how long before demand doubles.",
+      "ask": [
+        "Estimate the doubling time.",
+        "Calculate the population in 15 years.",
+        "Explain two pressures this creates.",
+        "Recommend two planning actions."
+      ],
+      "steps": [
+        {"name": "Use the rule of 70", "text": "Doubling time is about 70 / 4.5 = 15.6 years."},
+        {"name": "Project the population", "text": "180,000 x 1.045 to the power 15 is about 348,000 people."},
+        {"name": "Link to services", "text": "Beds per 1,000 fall from 0.22 to 0.11, and school places fall far below demand, so overcrowding and drop-out rise."},
+        {"name": "Recommend", "text": "Reserve land now for a new health centre and school, and fund them from a development levy tied to new buildings."},
+        {"name": "Add a limit", "text": "A projection assumes the growth rate stays constant, which migration can change."}
+      ],
+      "answer": "Doubling in about 16 years. Reserve land and fund services before the demand arrives.",
+      "terms": ["growth rate", "doubling time", "urbanisation", "service provision"]
+    }
+  ],
+  "history-political-education-olevel": [
+    {
+      "id": "hist-resistance",
+      "title": "Two accounts of the same resistance",
+      "class": "S3",
+      "term": 2,
+      "focus": ["Source evaluation", "Cause and consequence"],
+      "scenario": "A textbook and a colonial officer's diary describe the same 1890s uprising differently. The textbook calls it a defence of land and independence; the diary calls it a rebellion by a few chiefs.",
+      "ask": [
+        "Identify the origin and purpose of each source.",
+        "Explain why the accounts differ.",
+        "State one cause of the uprising.",
+        "State one consequence."
+      ],
+      "steps": [
+        {"name": "Identify each source", "text": "The textbook is written later for learners; the diary is a first-hand record by an official who took part."},
+        {"name": "Question the purpose", "text": "The textbook aims to explain causes; the diary aims to justify colonial control."},
+        {"name": "Explain the difference", "text": "Wording, selection of facts and the writer's position change what is included and how it is judged."},
+        {"name": "Give cause and effect", "text": "Cause: loss of land and taxation. Consequence: tighter colonial control and, later, organised political resistance."},
+        {"name": "Judge", "text": "Use both sources with a third, such as oral history, before deciding what happened."}
+      ],
+      "answer": "The sources differ in origin, purpose and bias; both are useful when read critically.",
+      "terms": ["primary source", "bias", "nationalism", "colonial rule"]
+    },
+    {
+      "id": "hist-lc-rights",
+      "title": "A land dispute before the LC court",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Local government", "Rule of law"],
+      "scenario": "Two neighbours dispute a boundary. One wants the LC court to decide quickly; the other wants the matter taken to the police and the formal courts.",
+      "ask": [
+        "Explain the role of the LC court.",
+        "State two rights each person has.",
+        "Explain when the formal court is the right choice.",
+        "Recommend a fair process."
+      ],
+      "steps": [
+        {"name": "Define the LC role", "text": "Local councils settle minor disputes and promote reconciliation under customary and local law."},
+        {"name": "Name the rights", "text": "Each person has a right to be heard and a right to a fair decision by an impartial person."},
+        {"name": "Choose the forum", "text": "Threats, violence or a title dispute belong in the formal courts, which keep records and can enforce orders."},
+        {"name": "Recommend", "text": "Record the boundary evidence, try mediation first, and refer to court if no agreement is reached."},
+        {"name": "Check", "text": "A settlement must not deny either party the right to go to court later."}
+      ],
+      "answer": "Mediate at LC level for a boundary; go to the formal court if there is violence or a registered title.",
+      "terms": ["local council", "mediation", "rule of law", "human rights"]
+    }
+  ],
+  "ict-olevel": [
+    {
+      "id": "ict-fees-spreadsheet",
+      "title": "A fees balance sheet that marks itself",
+      "class": "S4",
+      "term": 1,
+      "focus": ["Spreadsheet formulas", "Data validation"],
+      "scenario": "A bursar records student name, class, fees due and amount paid. She wants the sheet to show the balance, flag 'CLEARED' or 'OWING', and refuse a payment larger than the fees due.",
+      "ask": [
+        "Write the balance formula.",
+        "Write the IF formula for the status.",
+        "Explain one validation rule.",
+        "State one reason to use a table rather than plain cells."
+      ],
+      "steps": [
+        {"name": "Balance", "text": "In D2 put fees due and in E2 amount paid. Balance in F2 is =D2-E2."},
+        {"name": "Status", "text": "In G2 use =IF(F2<=0,\"CLEARED\",\"OWING\"). Copy down the column."},
+        {"name": "Validation", "text": "Select the payment column, then Data > Validation > Whole number, between 0 and the fees due. A wrong entry is refused."},
+        {"name": "Format", "text": "Format F as currency and add conditional formatting: red for a positive balance, green for zero."},
+        {"name": "Check", "text": "Test with one cleared and one owing row before sending the sheet to the office."}
+      ],
+      "answer": "Balance =D2-E2, status =IF(F2<=0,\"CLEARED\",\"OWING\"), and a whole-number validation on payments.",
+      "terms": ["formula", "IF function", "validation", "conditional formatting"]
+    },
+    {
+      "id": "ict-shared-password",
+      "title": "A shared staff password",
+      "class": "S3",
+      "term": 3,
+      "focus": ["Digital safety", "Access control"],
+      "scenario": "A department shares one password for the school system so that anyone can mark when a colleague is away. Marks changed last term and nobody knows who changed them.",
+      "ask": [
+        "Explain two risks of a shared password.",
+        "Explain what an audit log would show.",
+        "Recommend a safer arrangement.",
+        "State one rule for staff."
+      ],
+      "steps": [
+        {"name": "Name the risks", "text": "No accountability, because every action looks like the same user, and one leak gives everyone access."},
+        {"name": "Use the log", "text": "An audit log records user, time, action and address. With one account, the log cannot separate people."},
+        {"name": "Recommend", "text": "Give each teacher a named account with the permission they need, and a deputy account for cover work."},
+        {"name": "Add a rule", "text": "Never share a password; use a short handover note in the system instead of a shared login."},
+        {"name": "Check", "text": "Test that a teacher cannot open the finance page after the change."}
+      ],
+      "answer": "Separate named accounts with least privilege, so the audit log can identify every action.",
+      "terms": ["authentication", "audit log", "least privilege", "confidentiality"]
+    }
+  ]
+}

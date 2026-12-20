@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  Legacy student dashboard
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Purpose: Legacy student dashboard
+-->
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mengo-Hub | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any"><link rel="icon" type="image/png" href="/images/brand/badge-192.png"><link rel="apple-touch-icon" href="/images/brand/badge-180.png">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="logo-circle small">M</div>
+                <div>
+                    <h1>Mengo-Hub</h1>
+                    <p id="userGreeting">Welcome</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-text" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Profile Card -->
+                <div class="profile-card">
+                    <div class="profile-avatar" id="userPhoto">?</div>
+                    <h3 id="userFullName">User</h3>
+                    <p id="userRole">Role</p>
+                    <p id="userId">ID: --</p>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="menu">
+                    <button class="menu-item active" data-view="home">
+                        <span>🏠</span> Home
+                    </button>
+                    <button class="menu-item" data-view="teachers">
+                        <span>👩‍🏫</span> Teachers
+                    </button>
+                    <button class="menu-item" data-view="assignments">
+                        <span>📚</span> Assignments
+                    </button>
+                    <button class="menu-item" data-view="updates">
+                        <span>📬</span> Updates
+                    </button>
+                    <button class="menu-item" data-view="timetable">
+                        <span>📅</span> Timetable
+                    </button>
+                    <button class="menu-item" data-view="subjects">
+                        <span>📖</span> Subjects
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div id="notification" class="notification hidden"></div>
+                <div id="content"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+<footer class="mhs-author" style="margin-top:2rem;padding:1.1rem;text-align:center;font-size:.8rem;color:#8a94a6;border-top:1px solid rgba(255,255,255,.08)">
+    Made by <strong>Newton Paul</strong> &middot; Mengo Hub School
+</footer>
+</body>
+</html>

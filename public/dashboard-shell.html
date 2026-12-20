@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!--
+  MHS role dashboard
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-05
+  Updated: 2026-12-12 - clean top bar with settings and profile panels, short
+           sidebar with the sign-out at the bottom, hero banner.
+  Purpose: One page that renders the panels the signed-in role may see. The
+           list of panels comes from the server, so editing this file cannot
+           grant extra access.
+-->
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <title>Dashboard | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/badge-192.png">
+    <link rel="apple-touch-icon" href="/images/brand/badge-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/css/app.css?v=20261212c">
+</head>
+<body class="app">
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/dashboard">
+            <img src="/images/brand/badge-192.png" alt="Mengo Senior School badge" width="36" height="36">
+            <span>
+                <span class="brand-name">Mengo Hub</span><br>
+                <span class="brand-sub">Mengo Senior School</span>
+            </span>
+        </a>
+        <div class="top-actions">
+            <span class="chip brand hide-sm" data-user-role>Dashboard</span>
+            <button class="icon-btn" type="button" data-theme-toggle data-tip="Light or dark theme" data-tip-pos="bottom" aria-label="Switch theme">
+                <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+
+            <div class="pop-wrap">
+                <button class="icon-btn" type="button" data-pop-btn="settingsPop" data-tip="Settings" data-tip-pos="bottom" aria-haspopup="true" aria-expanded="false" aria-label="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
+                </button>
+                <div class="pop" id="settingsPop" hidden>
+                    <div class="pop-label">Appearance</div>
+                    <div class="seg" role="group" aria-label="Theme">
+                        <button type="button" data-theme-set="light">Light</button>
+                        <button type="button" data-theme-set="dark">Dark</button>
+                        <button type="button" data-theme-set="auto">System</button>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item" href="/onboarding">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8M17 12v3M20 12v2"/></svg>
+                        Change password
+                    </a>
+                    <a class="pop-item" href="/feedback">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                        Send feedback
+                    </a>
+                    <a class="pop-item" href="/admin" data-admin-link hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg>
+                        Administration
+                    </a>
+                </div>
+            </div>
+
+            <div class="pop-wrap">
+                <button class="profile-btn" type="button" data-pop-btn="profilePop" aria-haspopup="true" aria-expanded="false" aria-label="Your profile">
+                    <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="pop" id="profilePop" hidden>
+                    <div class="pop-head">
+                        <span class="avatar" data-user-initials aria-hidden="true">MH</span>
+                        <div>
+                            <div class="pop-name" data-user-name>Signed in</div>
+                            <div class="pop-role" data-user-role>—</div>
+                            <span class="pop-status">Signed in</span>
+                        </div>
+                    </div>
+                    <div class="pop-rows">
+                        <div class="pop-row"><span>Username</span><span data-user-username>—</span></div>
+                        <div class="pop-row"><span>Class</span><span data-user-class>—</span></div>
+                        <div class="pop-row"><span>Group</span><span data-user-group>—</span></div>
+                    </div>
+                    <div class="pop-sep"></div>
+                    <a class="pop-item danger" href="#" data-signout>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+                        Sign out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="shell">
+    <aside class="side">
+        <nav class="side-nav" aria-label="Main">
+            <a class="side-link" href="/dashboard" data-tip="Your panels">
+                <svg class="nic" style="--c:#3b82f6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Dashboard
+            </a>
+            <a class="side-link" href="/messages" data-tip="Chats">
+                <svg class="nic" style="--c:#8b5cf6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                Messages
+            </a>
+            <a class="side-link" href="/subjects" data-nav="subjects" data-tip="Every subject and topic">
+                <svg class="nic" style="--c:#0ea5e9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>
+                Subjects
+            </a>
+            <a class="side-link" href="/study" data-nav="study" data-tip="Topic summaries and practice">
+                <svg class="nic" style="--c:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M8 7h8M8 10.5h5"/></svg>
+                Summaries
+            </a>
+            <a class="side-link" href="/simulations" data-nav="simulations" data-tip="PhET science labs">
+                <svg class="nic" style="--c:#f59e0b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v5.2L5.2 17A2.4 2.4 0 0 0 7.3 20.6h9.4A2.4 2.4 0 0 0 18.8 17L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+                Simulations
+            </a>
+            <a class="side-link" href="/admin" data-nav="admin" data-tip="Administration console" hidden>
+                <svg class="nic" style="--c:#64748b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg>
+                Console
+            </a>
+        </nav>
+        <div class="side-bottom">
+            <button class="side-out" type="button" data-signout>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+                Sign out
+            </button>
+        </div>
+    </aside>
+
+    <main>
+        <div class="page-head">
+            <div>
+                <h1 id="greeting">Your dashboard</h1>
+                <p id="subtitle" aria-live="polite">Loading your panels…</p>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn btn-quiet btn-sm" id="refreshBtn" type="button">Refresh</button>
+        </div>
+
+        <div id="alert" class="banner" role="status" aria-live="polite" hidden></div>
+
+        <div id="nightBanner" class="banner info" role="status" hidden>
+            <span id="nightText"></span>
+        </div>
+
+        <div id="onboardingBanner" class="banner info" hidden>
+            <span>Finish setting up your account to unlock everything.</span>
+            <a href="/onboarding">Continue setup</a>
+        </div>
+
+        <section class="hero" id="hero" hidden>
+            <div>
+                <span class="hero-eyebrow" id="heroEyebrow"></span>
+                <h2 id="heroLine"></h2>
+                <div class="hero-stats" id="heroStats"></div>
+                <a class="btn btn-sm" id="heroCta" href="/study" hidden>Continue</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="#ffffff" opacity=".1"/>
+                    <path d="M32 44h24v40H32zM64 40h24v44H64z" fill="#ffffff" opacity=".22"/>
+                    <path d="M32 44c8-4 16-4 24 0M64 40c8-4 16-4 24 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+                    <path d="M44 28v10M44 24a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="86" cy="34" r="6" fill="#fbbf24" opacity=".9"/>
+                </svg>
+            </div>
+        </section>
+
+        <section class="grid-cards" id="cards" aria-live="polite" aria-busy="true"></section>
+    </main>
+</div>
+
+<footer class="app-foot">
+    <div class="app-foot-inner">
+        <span><strong>Mengo Hub</strong> · Mengo Senior School</span>
+        <span class="spacer"></span>
+        <span>© <span id="year">2026</span></span>
+    </div>
+</footer>
+
+<script src="/js/mhs-client.js"></script>
+<script src="/js/app-shell.js?v=20261212b"></script>
+<script src="/js/dashboard-app.js?v=20261212b"></script>
+</body>
+</html>

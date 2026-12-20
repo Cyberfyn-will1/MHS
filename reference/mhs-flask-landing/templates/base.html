@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mengo-Hub | {% block title %}Home{% endblock %}</title>
+  <meta name="description" content="Mengo Hub System — school management portal for Mengo Senior School with an intelligent multi-cursor construction experience." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%232563eb%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3EM%3C/text%3E%3C/svg%3E" />
+  <!-- Tailwind (browser build, pinned). Swap for a compiled stylesheet before production — see README. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.17"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mhs.css') }}" />
+</head>
+<body>
+{% from "_macros.html" import logo %}
+
+<div id="app" class="min-h-screen" data-cube="bottom-right">
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0f172a]/95 text-slate-100 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <a href="/" class="flex items-center gap-3">
+        {{ logo(36) }}
+        <div class="leading-tight">
+          <div class="text-base font-bold tracking-tight">Mengo-Hub</div>
+          <div class="text-[11px] text-slate-400">School Management Portal</div>
+        </div>
+      </a>
+      <nav class="ml-6 hidden items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 md:flex" data-mhs="nav" aria-label="Primary">
+        {% for href, label in nav %}
+        <a href="{{ href }}" class="rounded-lg px-3 py-1.5 text-sm font-medium transition {{ 'bg-blue-600 text-white' if active == href else 'text-slate-300 hover:bg-white/10 hover:text-white' }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="ml-auto flex items-center gap-2">
+        <div class="relative">
+          <button type="button" id="fx-button" aria-haspopup="dialog" aria-expanded="false"><span id="fx-dot"></span>Construction FX</button>
+          <div id="fx-panel" hidden role="dialog" aria-label="Construction effects settings" class="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-white/10 bg-[#0f172a] p-4 text-slate-200 shadow-2xl shadow-black/50">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-white">Digital construction team</div>
+                <div class="text-[11px] text-slate-400">Visual layer only — never touches records</div>
+              </div>
+              <button type="button" id="fx-close" class="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close">✕</button>
+            </div>
+            {% macro toggle(key, label) %}
+            <div class="flex items-center justify-between gap-3 py-1.5 text-sm"><span class="text-slate-300">{{ label }}</span>
+              <button type="button" role="switch" aria-checked="false" data-toggle="{{ key }}" class="relative h-6 w-11 rounded-full bg-slate-600 transition"><span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition" style="left:2px"></span></button></div>
+            {% endmacro %}
+            {% macro seg(key, options, labels={}) %}
+            <div class="flex rounded-lg border border-white/10 bg-white/5 p-0.5">
+              {% for o in options %}<button type="button" data-seg="{{ key }}" data-value="{{ o }}" class="rounded-md px-2 py-1 text-xs font-medium capitalize transition text-slate-300">{{ labels.get(o, o) }}</button>{% endfor %}
+            </div>
+            {% endmacro %}
+            {{ toggle('enabled', 'Enable construction team') }}
+            <div class="flex items-center justify-between gap-3 py-1.5 text-sm"><span class="text-slate-300">Intensity</span>{{ seg('intensity', ['auto','low','medium','high']) }}</div>
+            {{ toggle('showLabels', 'Worker labels') }}
+            <div class="my-3 border-t border-white/10"></div>
+            {{ toggle('cubeEnabled', 'Navigation cube') }}
+            <div class="flex items-center justify-between gap-3 py-1.5 text-sm"><span class="text-slate-300">Cube placement</span>{{ seg('cubePlacement', ['bottom-right','top-right'], {'bottom-right':'Bottom','top-right':'Top'}) }}</div>
+            <div class="mt-3 grid grid-cols-3 gap-1 text-[10px] text-slate-400">
+              {% for c, l in [('#22d3ee','Structure'),('#a855f7','Typography'),('#34d399','Copy/Place'),('#fbbf24','Sparks'),('#f87171','Deletion'),('#f8fafc','Navigation')] %}
+              <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full" style="background:{{ c }};box-shadow:0 0 6px {{ c }}"></span>{{ l }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <a href="/login" class="btn btn-primary hidden !py-1.5 sm:inline-flex">Login</a>
+        <button type="button" id="menu-btn" class="rounded-lg border border-white/15 p-2 md:hidden" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav" hidden class="border-t border-white/10 bg-[#0f172a] px-4 py-3 md:hidden" aria-label="Mobile">
+      <div class="grid grid-cols-2 gap-2">
+        {% for href, label in nav + [('/login', 'Login')] %}
+        <a href="{{ href }}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 {{ 'bg-blue-600' if active == href }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </nav>
+  </header>
+
+  <div class="mhs-stage"><div class="mhs-page mhs-page-in"><main>{% block content %}{% endblock %}</main></div></div>
+
+  <footer class="mt-16 border-t border-slate-200 bg-white">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+      <div>
+        <div class="flex items-center gap-3">{{ logo(32) }}<div class="font-bold">Mengo-Hub</div></div>
+        <p class="mt-3 text-sm text-slate-600">Have feedback? <a href="/feedback" class="font-medium text-blue-600 hover:underline">Send us feedback</a></p>
+      </div>
+      <div class="md:col-span-2" data-mhs="frame">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <h3 class="font-semibold text-slate-900">About Mengo Senior School</h3>
+          <ul class="mt-2 space-y-1 text-sm text-slate-600">
+            <li><strong class="text-slate-800">Founded:</strong> 1895 — Uganda's oldest secondary school.</li>
+            <li><strong class="text-slate-800">Core values:</strong> Fearing God; Respect for persons &amp; property; Integrity.</li>
+            <li><strong class="text-slate-800">Mission:</strong> To provide quality, holistic education that prepares students for service in church, state, and society.</li>
+          </ul>
+          <a href="https://mengoss.sc.ug" target="_blank" rel="noreferrer" class="mt-3 inline-block text-sm font-medium text-blue-600 hover:underline">mengoss.sc.ug</a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-slate-200 py-4 text-center text-xs text-slate-500">© <span id="yr"></span> Mengo Hub System · Apache-2.0</div>
+  </footer>
+</div>
+
+{% block modal %}{% endblock %}
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+<script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# MHS runtime dependencies
+# Author: Newton Paul
+#
+# Core web stack
+Flask>=3.0.0
+Werkzeug>=3.0.0
+waitress>=3.0.0          # simple WSGI server; select() limits it to ~512 sockets
+hypercorn>=0.17.0        # high-concurrency ASGI server (one process, many sockets)
+a2wsgi>=1.10.0           # runs the Flask WSGI app inside Hypercorn
+gunicorn>=21.2.0; sys_platform != "win32"
+python-dotenv>=1.0.0
+
+# Database
+psycopg2-binary>=2.9.9
+
+# Security
+bcrypt>=4.1.2
+argon2-cffi>=23.1.0
+cryptography>=42.0.0
+
+# Cache / rate limiting (optional at runtime, used when reachable)
+redis>=5.0.0
+
+# Media and documents used by the admin console
+Pillow>=10.2.0
+qrcode>=7.4.2
+reportlab>=4.0.7
+
+# HTTP client (email/API integrations)
+requests>=2.31.0
+
+# Tests
+pytest>=8.0.0

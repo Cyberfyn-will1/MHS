@@ -1,0 +1,815 @@
+import type { SubjectSeedSpec } from "./types";
+
+export const OLEVEL_CORE_SUBJECTS: SubjectSeedSpec[] = [
+  {
+    slug: "mathematics-olevel",
+    name: "Mathematics",
+    code: "456",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "sciences",
+    iconName: "Calculator",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Applied number systems, algebra, geometry, statistics, business math, and linear programming in real Ugandan contexts.",
+    topics: [
+      [
+        "S1", 1, "Number Bases & Numerical Concepts", "Kampala", "a computer club coordinator at a secondary school",
+        "Students are designing a digital stock-counter for a school canteen that stores quantities in binary (base 2) while displaying totals to cashiers in decimal (base 10) and packing crates in groups of 5 (base 5).",
+        "Place value in any base b expands each digit multiplied by powers of b, allowing exact conversion through base 10 using repeated division or expanded notation.",
+        "Base Conversion Rule", "N₁₀ = dₙbⁿ + ... + d₁b¹ + d₀b⁰",
+        ["place value", "binary", "base 10", "repeated division"],
+        "Convert each base-2 reading to base 10 via powers of 2, verify stock totals, and divide repeatedly by 5 recording remainders in reverse order to plan crate packing.",
+        "Reading remainders from top to bottom instead of bottom to top during base conversion.",
+        "Sample Stock Code: 110110₂ → 54₁₀", "Calculate"
+      ],
+      [
+        "S1", 2, "Fractions, Percentages & Ratios", "Masaka", "a coffee cooperative treasurer",
+        "Three farmers contribute 180 kg, 240 kg, and 300 kg of dried Robusta coffee to a shared shipment earning UGX 4,320,000 after deducting a 10% transport fee.",
+        "Proportional sharing divides a net amount according to the simplified ratio of contributions after subtracting percentage deductions from the gross figure.",
+        "Ratio Share Formula", "Share = (Part / Total Parts) × Net Amount",
+        ["ratio", "percentage deduction", "net revenue", "proportion"],
+        "Deduct 10% (UGX 432,000) to obtain net revenue of UGX 3,888,000, simplify 180:240:300 to 3:4:5 (total 12 parts), and allocate UGX 972,000, UGX 1,296,000, and UGX 1,620,000 transparently.",
+        "Sharing the gross revenue before subtracting the percentage transport fee.",
+        "Gross Payout: UGX 4,320,000 (-10%)", "Calculate"
+      ],
+      [
+        "S1", 3, "Geometric Constructions & Bearings", "Gulu", "a community borehole survey assistant",
+        "A water project must position a borehole equidistant from three village clinics while recording accurate three-figure bearings from the sub-county headquarters.",
+        "The circumcentre of a triangle lies at the intersection of perpendicular bisectors of its sides, and three-figure bearings are always measured clockwise from true North.",
+        "Bearing & Locus Rule", "Back Bearing = θ ± 180° (000° ≤ θ < 360°)",
+        ["perpendicular bisector", "three-figure bearing", "scale drawing", "equidistant"],
+        "Plot the three clinics using a clear metric scale, construct perpendicular bisectors of two joining sides with compass and ruler to locate the borehole, and record clockwise three-digit bearings from North.",
+        "Measuring bearings anticlockwise or omitting the leading zero on angles below 100°.",
+        "Map Scale: 1 cm = 200 m", "Construct"
+      ],
+      [
+        "S2", 1, "Linear Equations & Simultaneous Systems", "Mbale", "a bakery production manager",
+        "A school bakery sells loaves of bread and mandazi packs. On Monday, 20 loaves and 30 packs yield UGX 145,000; on Tuesday, 15 loaves and 40 packs yield UGX 135,000, and the manager needs unit prices to quote a boarding school.",
+        "Two independent linear relationships in two unknowns define a unique intersection point found through elimination, substitution, or graphical plotting.",
+        "Simultaneous Form", "a₁x + b₁y = c₁ and a₂x + b₂y = c₂",
+        ["simultaneous equations", "elimination", "unit price", "verification"],
+        "Let x be the loaf price and y the mandazi pack price, scale equations to eliminate one variable, solve for both prices, and substitute back into both daily totals to verify accuracy before issuing the quotation.",
+        "Forgetting to multiply the right-hand constant term when scaling an equation for elimination.",
+        "Daily Sales: 2 equations, 2 unknowns", "Solve"
+      ],
+      [
+        "S2", 2, "Set Theory & Venn Diagrams", "Jinja", "a secondary school director of studies",
+        "Out of 120 S2 learners choosing clubs, 68 join Science Club, 54 join Debate, 42 join Agriculture, with overlaps reported between pairs, and 9 join none. The school needs exact counts to order badges without waste.",
+        "The inclusion-exclusion principle prevents double-counting overlapping subsets when partitioning a universal set inside a Venn diagram.",
+        "Union Cardinality", "n(A ∪ B) = n(A) + n(B) − n(A ∩ B)",
+        ["universal set", "intersection", "Venn diagram", "inclusion-exclusion"],
+        "Start filling the Venn diagram from the innermost triple intersection outward, subtract overlaps for exact-only regions, ensure all regions plus the 9 outside sum to 120, and total each badge category.",
+        "Placing total set sizes directly into the outer regions without subtracting intersections.",
+        "Universal Set: n(ε) = 120 learners", "Analyse"
+      ],
+      [
+        "S2", 3, "Mensuration: Surface Area & Volume", "Mbarara", "a rainwater harvesting contractor",
+        "A dairy farm needs a cylindrical sheet-metal tank of radius 1.4 m and height 2.5 m with an open top to store dry-season water, plus an estimate of paint required for its curved exterior.",
+        "Capacity depends on cross-sectional area multiplied by height, whereas exterior paint area counts only the exposed curved surface (2πrh) and base if coated.",
+        "Cylinder Formulas", "V = πr²h, Curved SA = 2πrh (1 m³ = 1,000 L)",
+        ["volume", "surface area", "capacity", "unit conversion"],
+        "Compute V = (22/7) × 1.4² × 2.5 = 15.4 m³ (15,400 litres), compute curved area 2 × (22/7) × 1.4 × 2.5 = 22 m², and divide by paint coverage per litre with a 10% allowance for seams.",
+        "Using diameter instead of radius in πr²h or adding the missing top lid to an open tank's surface area.",
+        "Dimensions: r = 1.4 m, h = 2.5 m", "Calculate"
+      ],
+      [
+        "S3", 1, "Quadratic Equations & Optimization", "Wakiso", "a commercial poultry farmer",
+        "A farmer has 60 metres of wire mesh to enclose a rectangular brooding run against an existing brick wall and wants the maximum possible floor area for chicks.",
+        "A quadratic function ax² + bx + c (a < 0) attains its maximum value at the axis of symmetry x = −b/(2a), balancing width and length under a fixed perimeter constraint.",
+        "Quadratic Formula & Vertex", "x = (−b ± √(b² − 4ac)) / 2a ; Vertex x = −b/2a",
+        ["quadratic model", "maximum area", "axis of symmetry", "constraint"],
+        "Write length L = 60 − 2w, form A(w) = 60w − 2w², find the vertex w = 60/4 = 15 m and L = 30 m, giving a maximum enclosed area of 450 m², and explain why building against the brick wall increases capacity.",
+        "Using 2L + 2w = 60 when one side is already formed by the existing brick wall.",
+        "Available Fencing: 60 m mesh", "Design"
+      ],
+      [
+        "S3", 2, "Trigonometry & Angles of Elevation", "Kasese", "a telecom mast safety inspector",
+        "An engineer standing 40 m from the base of a hilltop communication tower measures an angle of elevation of 38° to the top of the mast and needs the cable length for a guy-wire anchored at her feet.",
+        "Right-angled trigonometric ratios (sin, cos, tan) relate acute angles directly to opposite, adjacent, and hypotenuse side lengths.",
+        "SOH-CAH-TOA", "sin θ = O/H, cos θ = A/H, tan θ = O/A",
+        ["angle of elevation", "tangent ratio", "cosine", "hypotenuse"],
+        "Calculate mast height h = 40 tan 38° ≈ 31.25 m (adding observer eye height if specified) and guy-wire length L = 40 / cos 38° ≈ 50.76 m, plus a safety slack margin for anchoring.",
+        "Leaving the calculator in radian mode instead of degree mode or confusing opposite and adjacent sides.",
+        "Horizontal Distance: 40 m at 38°", "Calculate"
+      ],
+      [
+        "S3", 3, "Business Arithmetic: Taxation & Compound Interest", "Kampala", "a young civil engineer reviewing a payslip",
+        "An employee earns a gross monthly salary of UGX 2,400,000, contributes 5% to NSSF, and plans to save UGX 400,000 in a SACCO paying 12% p.a. compound interest for 3 years.",
+        "Progressive PAYE tax applies different rates to distinct taxable income brackets, while compound interest accrues interest on both principal and prior accumulated interest.",
+        "Compound Amount", "A = P(1 + r/100)ⁿ ; Taxable = Gross − Allowances",
+        ["taxable income", "progressive tax", "compound interest", "net pay"],
+        "Compute NSSF (5%), subtract tax-free threshold and calculate PAYE band-by-band to obtain net salary, then apply A = P(1.12)³ to project the 3-year SACCO maturity value versus simple interest.",
+        "Multiplying the entire gross salary by the highest tax bracket rate instead of taxing each band separately.",
+        "Gross Salary: UGX 2,400,000/mo", "Evaluate"
+      ],
+      [
+        "S4", 1, "Matrices & Transformations", "Entebbe", "a supermarket supply chain clerk",
+        "Two branches in Entebbe and Kajjansi order crates of milk, soda, and juice at fixed wholesale prices, and the regional office needs a single matrix calculation showing total expenditure per branch.",
+        "Matrix multiplication (m × n)(n × p) pairs row quantities with column unit costs, yielding a compact (m × p) cost matrix, while inverse matrices undo linear transformations.",
+        "Matrix Product & Inverse", "A⁻¹ = (1/(ad − bc)) [d, −b; −c, a]",
+        ["matrix order", "row-by-column", "determinant", "transformation"],
+        "Arrange orders as a 2 × 3 quantity matrix and unit costs as a 3 × 1 column vector, multiply rows by columns to obtain each branch's total bill, and check matrix compatibility before computing.",
+        "Multiplying matrices in reversed order where inner dimensions do not match.",
+        "Matrix Order: (2×3) × (3×1)", "Calculate"
+      ],
+      [
+        "S4", 2, "Statistics & Probability", "Soroti", "a district health data officer",
+        "A clinic records waiting times for 80 patients across grouped intervals (0–10, 10–20, 20–30, 30–40 min) and wants to report the mean, median, and probability that a random patient waits over 25 minutes.",
+        "Grouped data summaries use class midpoints for estimated mean and cumulative frequency (ogive) curves to read the median, quartiles, and threshold probabilities.",
+        "Grouped Mean & Probability", "x̄ = Σfx / Σf ; P(E) = n(E) / n(S)",
+        ["class midpoint", "cumulative frequency", "median", "probability"],
+        "Construct a frequency table with midpoints (x), compute Σfx/80 for the mean, plot cumulative frequency against upper class boundaries, and read off the count above 25 minutes divided by 80.",
+        "Plotting cumulative frequency against class midpoints instead of upper class boundaries.",
+        "Sample Size: N = 80 patients", "Analyse"
+      ],
+      [
+        "S4", 3, "Linear Programming", "Lira", "a small-scale furniture workshop owner",
+        "A carpenter produces school desks (x) and chairs (y) with at most 40 hours of carpentry labour and 36 planks of timber, needing to supply at least 5 desks while maximizing profit.",
+        "Optimal resource allocation under linear inequalities occurs at one of the corner vertices of the shaded feasible region.",
+        "Objective Function", "Maximize P = ax + by subject to linear constraints",
+        ["inequalities", "feasible region", "objective function", "optimal vertex"],
+        "Translate labour, timber, and minimum-order limits into inequalities, graph boundary lines shading out unwanted regions, evaluate P at each integer vertex of the feasible polygon, and recommend the highest-profit mix.",
+        "Shading the wanted region in the wrong direction or choosing non-integer coordinates for whole desks and chairs.",
+        "Resources: 40 hrs, 36 planks", "Optimize"
+      ],
+    ],
+  },
+  {
+    slug: "physics-olevel",
+    name: "Physics",
+    code: "535",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "sciences",
+    iconName: "Atom",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Mechanics, thermal physics, waves, optics, electricity, magnetism, and modern physics grounded in practical Ugandan scenarios.",
+    topics: [
+      [
+        "S1", 1, "Measurements, SI Units & Density", "Hoima", "a quality-control technician at a fuel depot",
+        "A delivery tanker brings cooking oil and paraffin that look visually similar in unmarked jerrycans, and the technician must rapidly verify authenticity and check whether a metal valve is pure brass or hollow.",
+        "Density (ρ = m/V) is a characteristic physical property of a substance independent of sample size, enabling material identification and purity verification.",
+        "Density Relation", "ρ = m / V (kg/m³ or g/cm³)",
+        ["SI units", "density", "displacement method", "parallax error"],
+        "Measure exact mass using a zeroed balance, find liquid volume in a graduated cylinder reading the lower meniscus at eye level (or displace water in a Eureka can for the irregular valve), compute ρ = m/V, and compare to standard reference values.",
+        "Mixing grams with cubic metres without converting to consistent SI units or reading the meniscus from above.",
+        "Ref. Density: Paraffin ≈ 800 kg/m³", "Explain"
+      ],
+      [
+        "S1", 2, "States of Matter & Particulate Nature", "Jinja", "a food-packaging supervisor at a juice plant",
+        "Workers notice that sealed plastic juice bottles filled in the cool morning swell slightly in the hot afternoon sun, and a drop of food colouring spreads evenly through warm water faster than cold water.",
+        "Matter consists of tiny particles in continuous random motion whose average kinetic energy increases with temperature, causing faster diffusion and thermal expansion.",
+        "Kinetic Theory Link", "Higher T → Greater KE → Faster diffusion & wider spacing",
+        ["kinetic theory", "diffusion", "Brownian motion", "intermolecular forces"],
+        "Explain that heating raises particle kinetic energy, increasing collision frequency and pressure inside sealed bottles and accelerating diffusion; advise leaving small headspace and storing pallets in shaded rooms.",
+        "Claiming that the individual particles themselves expand rather than the spacing and speed between particles increasing.",
+        "Temp Shift: 18°C to 34°C", "Explain"
+      ],
+      [
+        "S1", 3, "Forces, Friction & Turning Effects", "Kabale", "a hillside bicycle transporter",
+        "Riders carrying Irish potatoes down steep Kabale roads struggle to stop safely in rainy weather and need longer spanners to loosen rusted wheel nuts.",
+        "Friction opposes relative motion between contacting surfaces and drops when water lubricates tyres; turning effect (moment) increases with perpendicular distance from the pivot.",
+        "Principle of Moments", "Moment = F × d ; Σ Clockwise = Σ Anticlockwise",
+        ["friction", "moment of force", "pivot", "equilibrium"],
+        "Recommend deep-tread tyres and dry brake pads to restore friction, and apply force perpendicularly at the far end of a longer spanner to increase the turning moment without extra muscular effort.",
+        "Using slant distance instead of perpendicular distance from the pivot when calculating moments.",
+        "Spanner Lever: 0.15 m vs 0.40 m", "Justify"
+      ],
+      [
+        "S2", 1, "Work, Energy, Power & Simple Machines", "Mbale", "a construction foreman lifting cement bags",
+        "Workers must raise 50 kg bags of cement onto a 3.2 m scaffolding platform and are debating whether to haul bags straight up or use a 4-pulley block-and-tackle system.",
+        "Machines reduce the input effort force by trading force for distance, though mechanical efficiency is always below 100% due to friction and the weight of moving parts.",
+        "Machine Efficiency", "η = (MA / VR) × 100% ; W = F × d ; P = W / t",
+        ["mechanical advantage", "velocity ratio", "efficiency", "energy conservation"],
+        "Compute useful work W = mgh = 50 × 10 × 3.2 = 1,600 J; show that a 4-pulley system (VR = 4) lowers required effort substantially, and recommend oiling axles plus using lightweight lower blocks to boost efficiency.",
+        "Assuming a machine multiplies energy or yields efficiency greater than 100%.",
+        "Load: 500 N lifted 3.2 m", "Evaluate"
+      ],
+      [
+        "S2", 2, "Pressure in Solids, Liquids & Gases", "Fort Portal", "a rural water-supply plumber",
+        "A gravity-fed village tank on a hill yields strong tap flow in the valley yet weak pressure at the upper clinic, while a wide-tyred tractor crosses muddy roads where narrow-wheeled trucks sink.",
+        "Solid pressure varies inversely with contact area (P = F/A), while hydrostatic liquid pressure increases linearly with depth and fluid density (P = hρg) regardless of container width.",
+        "Pressure Equations", "P = F / A and P = hρg (Pa)",
+        ["hydrostatic pressure", "contact area", "depth", "atmospheric pressure"],
+        "Raise the storage tank elevation relative to the upper clinic to increase vertical head (h), and explain how wider tyres distribute vehicle weight over larger area (A) to reduce ground pressure below mud bearing capacity.",
+        "Thinking a wider water tank generates higher tap pressure than a taller, narrower tank at the same depth.",
+        "Water Head: Δh = 12 m", "Explain"
+      ],
+      [
+        "S2", 3, "Heat Transfer & Thermal Expansion", "Tororo", "a railway maintenance engineer",
+        "During dry hot afternoons, steel rails risk buckling at joints, while nearby school kitchens spend heavily on firewood using thin shiny aluminium pots and uninsulated chimneys.",
+        "Thermal energy transfers by conduction, convection, and radiation; metals expand when heated and require expansion gaps, while dark matte surfaces absorb/emit radiation better than shiny surfaces.",
+        "Heat Transfer Modes", "Conduction (solids) · Convection (fluids) · Radiation (waves)",
+        ["conduction", "convection", "radiation", "thermal expansion"],
+        "Leave small expansion gaps (or use welded sliding joints) along steel rails, fit bimetallic thermostats where needed, and advise kitchens to use insulated rocket stoves with lids to minimize convective and radiative heat loss.",
+        "Confusing thermal conduction through solids with convection currents which require bulk fluid movement.",
+        "Rail Temp Swing: 20°C–48°C", "Advise"
+      ],
+      [
+        "S3", 1, "Current Electricity & Domestic Wiring", "Kampala", "an electrician wiring a salon in Wandegeya",
+        "A salon owner connects three 1,200 W hairdryers and a 2,000 W kettle through a single 13 A extension cable, causing the plug to overheat and repeatedly trip the circuit breaker.",
+        "Electrical appliances in parallel share mains voltage (240 V) while their currents add together; exceeding cable current rating generates excessive Joule heating (I²Rt).",
+        "Ohm's Law & Power", "V = IR ; P = IV ; E = Pt",
+        ["parallel circuit", "fuse rating", "overloading", "earthing"],
+        "Calculate total power (5,600 W) and current I = 5600/240 ≈ 23.3 A, which far exceeds the 13 A limit. Advise distributing appliances across separate ring-main sockets, fitting correctly rated fuses on the live wire, and verifying earth connections.",
+        "Placing the fuse or switch on the neutral wire instead of the live wire, leaving the appliance live when tripped.",
+        "Total Load: 5.6 kW on 240 V", "Calculate"
+      ],
+      [
+        "S3", 2, "Reflection, Refraction & Optical Instruments", "Entebbe", "a marine safety instructor and optometrist aide",
+        "Fishermen misjudge the depth of submerged rocks near Lake Victoria shores, while a nearby driver wants wider rear-view visibility around sharp bends and a student cannot read the distant chalkboard clearly.",
+        "Light bends (refracts) when changing optical speed between media, making submerged objects appear shallower; convex mirrors provide wide erect virtual views, and concave lenses correct myopia.",
+        "Snell's Law & Lens", "n = sin i / sin r = Real / Apparent ; 1/f = 1/u + 1/v",
+        ["refraction", "refractive index", "convex mirror", "myopia"],
+        "Explain apparent depth using light bending away from the normal leaving water, install a convex mirror at the blind bend for a wide field of view, and recommend diverging (concave) lenses to focus distant rays onto the student's retina.",
+        "Drawing ray diagrams without directional arrows or mixing up concave vs convex lenses for short-sightedness.",
+        "Water Index: n = 1.33", "Explain"
+      ],
+      [
+        "S3", 3, "Motion, Linear Momentum & Newton's Laws", "Mukono", "a road safety officer investigating a crash",
+        "A speeding taxi brakes sharply on the Kampala–Jinja highway and a passenger without a seatbelt lurches forward; the officer wants a physics-backed safety briefing on seatbelts and crumple zones.",
+        "By Newton's first law (inertia), unrestrained bodies continue moving at constant velocity; by the second law, extending stopping time (Δt) sharply reduces the impact force (F = Δp/Δt).",
+        "Impulse-Momentum", "F = m(v − u) / t ; v² = u² + 2as",
+        ["inertia", "momentum", "impulse", "deceleration"],
+        "Show that for a fixed change in momentum (mv), seatbelts, airbags, and crumple zones increase collision stopping time (t), thereby reducing peak force (F) on passengers while keeping momentum conserved across colliding bodies.",
+        "Ignoring the negative sign of deceleration or omitting unit conversions from km/h to m/s.",
+        "Speed: 72 km/h = 20 m/s", "Explain"
+      ],
+      [
+        "S4", 1, "Waves, Sound & Echoes", "Kapchorwa", "a tour guide and auditorium planner",
+        "A newly built concrete school hall produces confusing echoes during assembly, while hikers near Sipi cliffs hear their shout return 1.2 seconds later and want to estimate the cliff distance.",
+        "Wave speed equals frequency times wavelength (v = fλ); an echo travels twice the distance to the reflecting surface (2d = vt), and soft porous materials absorb sound to reduce reverberation.",
+        "Wave & Echo Equations", "v = fλ ; d = (v × t) / 2",
+        ["wavelength", "frequency", "echo", "reverberation"],
+        "Compute cliff distance d = (340 × 1.2)/2 = 204 m, and recommend fitting fabric curtains, acoustic ceiling boards, or perforated panels in the school hall to absorb reflected sound waves and shorten reverberation time.",
+        "Forgetting to divide vt by 2 in echo problems, doubling the true distance to the reflector.",
+        "Echo Time: 1.2 s (v = 340 m/s)", "Calculate"
+      ],
+      [
+        "S4", 2, "Electromagnetic Induction & Transformers", "Jinja", "a power-grid technician near Nalubaale dam",
+        "Electricity generated at a hydro station must travel 80 km to Kampala with minimal heating loss, then be stepped down safely to 240 V for household use in residential estates.",
+        "A changing magnetic flux induces an e.m.f. in a coil (Faraday's law). Stepping up voltage reduces transmission current (I = P/V), slashing I²R heat losses in overhead cables.",
+        "Transformer Ratio", "Vp / Vs = Np / Ns = Is / Ip (ideal)",
+        ["electromagnetic induction", "step-up transformer", "power loss", "laminated core"],
+        "Use a step-up transformer at the power station for high-voltage, low-current transmission to minimize I²R loss, use laminated soft-iron cores to suppress eddy currents, and step down voltage via substation transformers for homes.",
+        "Stating that transformers work with steady direct current (DC) or that high voltage increases cable current.",
+        "Grid Step-Down: 11 kV → 240 V", "Justify"
+      ],
+      [
+        "S4", 3, "Radioactivity, Half-Life & Nuclear Safety", "Kampala", "a hospital radiography technician at Mulago",
+        "A clinic selects a radioactive tracer to detect thyroid uptake without exposing the patient to long-term radiation, while safely storing a cobalt-60 source used in cancer therapy.",
+        "Unstable nuclei decay randomly emitting alpha, beta, or gamma radiation with a constant half-life (T½); medical tracers require short half-lives and penetrating, weakly ionizing gamma rays.",
+        "Half-Life Decay", "N = N₀ (1/2)^(t / T½)",
+        ["half-life", "gamma radiation", "ionizing power", "lead shielding"],
+        "Choose a short-half-life gamma emitter (such as technetium-99m, T½ ≈ 6 h) so radiation exits the body to reach detectors and decays quickly; store sources in thick lead-lined containers and monitor staff with film badges.",
+        "Recommending alpha emitters for external imaging even though alpha particles are absorbed inside tissues and heavily ionize cells.",
+        "Tracer Half-Life: T½ = 6 hours", "Evaluate"
+      ],
+    ],
+  },
+  {
+    slug: "chemistry-olevel",
+    name: "Chemistry",
+    code: "545",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "sciences",
+    iconName: "FlaskConical",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Matter, separation, atomic structure, bonding, acids and salts, mole calculations, reaction rates, and organic chemistry.",
+    topics: [
+      [
+        "S1", 1, "Separation of Mixtures & Purity", "Kasese", "a salt-processing worker near Lake Katwe",
+        "A brine sample collected from Lake Katwe contains dissolved table salt, suspended clay mud, and traces of spilled kerosene, and the community wants clean crystalline salt plus reusable water.",
+        "Physical separation exploits differences in particle size, density, solubility, and boiling point without changing the chemical identity of the components.",
+        "Separation Sequence", "Separating Funnel → Filtration → Distillation / Crystallization",
+        ["filtration", "fractional distillation", "crystallization", "immiscible liquids"],
+        "Separate immiscible kerosene with a separating funnel, filter out insoluble mud as residue, then either distil to collect pure water or gently evaporate and cool the saturated filtrate to form pure salt crystals.",
+        "Trying to remove dissolved salt using filter paper or evaporating straight to dryness when pure water must also be recovered.",
+        "Boiling Point: Water 100°C vs Salt >1400°C", "Design"
+      ],
+      [
+        "S1", 2, "Air, Oxygen, Rusting & Combustion", "Jinja", "a steel-bridge maintenance supervisor",
+        "Iron guardrails near the humid Nile riverbank are flaking into reddish-brown rust far faster than identical painted gates in a dry indoor warehouse, threatening pedestrian safety.",
+        "Rusting is the slow oxidation of iron requiring BOTH oxygen and water/moisture, accelerated by dissolved salts and acidic pollutants.",
+        "Rusting Equation", "4Fe(s) + 3O₂(g) + 2xH₂O(l) → 2Fe₂O₃·xH₂O(s)",
+        ["oxidation", "rusting", "galvanization", "sacrificial protection"],
+        "Explain that humid river air supplies both water and oxygen continuously; wire-brush loose oxide and apply galvanization (zinc coating), oil/paint barriers, or sacrificial magnesium blocks to halt corrosion.",
+        "Claiming that oxygen alone without water (or boiled water sealed under oil) causes iron to rust.",
+        "Conditions: O₂ + H₂O required", "Explain"
+      ],
+      [
+        "S1", 3, "Water, Hardness & Treatment", "Tororo", "a hotel laundry supervisor in a limestone area",
+        "Borehole water wastes large quantities of soap forming grey scum on linens and coats the inside of electric kettles with hard white limescale deposits.",
+        "Water hardness is caused by dissolved Ca²⁺ and Mg²⁺ ions; temporary hardness (hydrogencarbonates) is removed by boiling, while permanent hardness (sulphates) requires washing soda or ion exchange.",
+        "Softening Reaction", "Ca(HCO₃)₂(aq) → CaCO₃(s) + H₂O(l) + CO₂(g)",
+        ["water hardness", "calcium ions", "scum", "ion exchange"],
+        "Test samples before and after boiling with soap solution to distinguish temporary from permanent hardness; treat laundry water with sodium carbonate (washing soda) or an ion-exchange resin, and switch to soapless detergents.",
+        "Suggesting boiling alone to remove permanent hardness caused by calcium sulphate.",
+        "Causative Ions: Ca²⁺ and Mg²⁺", "Advise"
+      ],
+      [
+        "S2", 1, "Atomic Structure & Periodic Table", "Kampala", "a laboratory technician sorting chemical reagents",
+        "Labels have faded on three element samples from Period 3 (Sodium, Magnesium, and Chlorine), and students must predict their reactivity and safe storage using atomic numbers.",
+        "Electron arrangement across shells determines chemical group (valence electrons) and period (occupied shells); reactivity increases down Group I metals and decreases down Group VII non-metals.",
+        "Electronic Config.", "Na (11): 2,8,1 · Mg (12): 2,8,2 · Cl (17): 2,8,7",
+        ["valence electrons", "atomic number", "isotopes", "periodic trend"],
+        "Deduce from 2,8,1 that sodium readily loses one electron and reacts violently with water—so store it under paraffin oil—whereas chlorine (2,8,7) gains one electron and requires a ventilated fume cupboard.",
+        "Confusing mass number with atomic number when writing electron configurations.",
+        "Period 3: Z = 11, 12, 17", "Explain"
+      ],
+      [
+        "S2", 2, "Chemical Bonding & Structure", "Mukono", "a materials selection officer at a cookware factory",
+        "A manufacturer needs an electrical insulator for kettle handles, a high-melting conductive metal for heating bases, and a solid electrolyte that conducts only when molten or dissolved.",
+        "Ionic compounds form strong electrostatic lattices (high m.p., conduct when molten/aqueous), simple covalent substances have weak intermolecular forces, and metals possess delocalized electrons.",
+        "Bonding-Property Link", "Structure → Particle Forces → Melting Pt & Conductivity",
+        ["ionic bonding", "covalent bonding", "delocalized electrons", "giant lattice"],
+        "Select a covalent polymer (e.g., Bakelite) for insulated handles, aluminium/copper (metallic bonding with free electrons) for heat-conducting bases, and explain why solid NaCl fails to conduct until ions become mobile in water.",
+        "Saying ionic compounds conduct electricity via free electrons instead of mobile ions in molten or aqueous state.",
+        "NaCl m.p.: 801°C (ionic lattice)", "Justify"
+      ],
+      [
+        "S2", 3, "Acids, Bases, Indicators & Salts", "Bushenyi", "a tea and banana farmer testing soil pH",
+        "Crop yields drop sharply after heavy rains; a soil test strip turns orange-red (pH 4.5), and nearby villagers also complain of painful acidic bee stings and alkaline wasp stings.",
+        "Acids release H⁺ ions (pH < 7) while bases neutralize them to produce salt and water; maintaining near-neutral soil pH maximizes plant nutrient availability.",
+        "Neutralization", "Acid + Base → Salt + Water (H⁺ + OH⁻ → H₂O)",
+        ["neutralization", "pH scale", "calcium oxide", "indicator"],
+        "Apply measured agricultural lime (calcium oxide or calcium carbonate) to raise acidic soil pH toward 6.0–6.5, avoid adding excess lime that makes soil overly alkaline, and soothe bee stings with mild sodium hydrogencarbonate.",
+        "Adding strong caustic sodium hydroxide to soil or skin instead of a mild weak base/carbonate.",
+        "Measured Soil pH: 4.5 (acidic)", "Advise"
+      ],
+      [
+        "S3", 1, "The Mole Concept & Stoichiometry", "Tororo", "a fertilizer-plant process chemist",
+        "A technician must calculate the exact mass of limestone (CaCO₃) required to produce 11.2 kg of quicklime (CaO) for soil treatment without wasting kiln fuel or leaving unreacted rock.",
+        "Balanced chemical equations reveal exact molar ratios between reactants and products, converting seamlessly between mass, moles, gas volume (22.4/24 dm³), and solution concentration.",
+        "Mole Formula", "n = mass / RFM = c × V (dm³)",
+        ["mole ratio", "relative formula mass", "limiting reactant", "molarity"],
+        "Write CaCO₃(s) → CaO(s) + CO₂(g); RFM of CaO = 56, so moles = 11,200/56 = 200 mol; by 1:1 ratio, mass of CaCO₃ (RFM 100) = 200 × 100 = 20,000 g (20 kg), adjusting upward if ore purity is below 100%.",
+        "Using mass ratios directly as mole ratios or forgetting to balance the chemical equation before calculating.",
+        "Target Yield: 11.2 kg CaO", "Calculate"
+      ],
+      [
+        "S3", 2, "Electrolysis & Reactivity Series", "Kasese", "a metal-refining apprentice",
+        "An engineering workshop needs to purify impure copper wire for electrical transformers and electroplate iron spoons with silver to prevent tarnishing.",
+        "Electrolysis decomposes an electrolyte using direct current; cations migrate to the cathode (reduction) and anions to the anode (oxidation), guided by the electrochemical series and electrode nature.",
+        "Electrode Half-Equations", "Cathode: Cu²⁺(aq) + 2e⁻ → Cu(s) ; Anode: Cu(s) → Cu²⁺ + 2e⁻",
+        ["electrolysis", "cathode", "anode", "electroplating"],
+        "Set impure copper as the anode and pure thin copper as the cathode in aqueous CuSO₄ solution; for silver-plating, place the cleaned iron spoon at the cathode and pure silver at the anode in silver nitrate electrolyte.",
+        "Connecting the object to be electroplated to the positive anode instead of the negative cathode.",
+        "Supply: Low-voltage DC", "Design"
+      ],
+      [
+        "S3", 3, "Carbon, Nitrogen & Industrial Gases", "Mbarara", "a public-health educator visiting charcoal users",
+        "A family heats an unventilated bedroom overnight with a smouldering charcoal stove and wakes up dizzy and nauseous; meanwhile a factory monitors SO₂ and CO₂ emissions.",
+        "Incomplete combustion of carbon in limited oxygen produces toxic carbon monoxide (CO), which binds irreversibly to haemoglobin forming carboxyhaemoglobin and starving tissues of oxygen.",
+        "Combustion Equations", "2C(s) + O₂(g) → 2CO(g) (limited) ; C + O₂ → CO₂ (excess)",
+        ["incomplete combustion", "carbon monoxide", "carboxyhaemoglobin", "greenhouse effect"],
+        "Immediately move victims into fresh air, explain why CO is colourless and odourless yet lethal, and instruct households to burn charcoal only in well-ventilated spaces to promote complete combustion.",
+        "Confusing carbon dioxide (causes greenhouse warming/suffocation at high levels) with carbon monoxide (poisonous blood binder).",
+        "Hazard: Incomplete O₂ supply", "Explain"
+      ],
+      [
+        "S4", 1, "Rates of Reaction & Reversible Systems", "Mbale", "a pharmaceutical and industrial chemist",
+        "A nurse observes that crushed antacid tablets relieve stomach acid much faster than whole tablets, and an industrial manager wants faster ammonia production without wasting energy.",
+        "Collision theory states reaction rate depends on frequency of effective collisions with energy ≥ activation energy—boosted by temperature, concentration, surface area, pressure, and catalysts.",
+        "Collision Rate Factors", "↑ Surface Area, ↑ Temp, ↑ Conc, + Catalyst → ↑ Rate",
+        ["collision theory", "activation energy", "catalyst", "surface area"],
+        "Explain that crushing exposes greater surface area for more frequent acid-carbonate collisions; in industry, use an iron catalyst to lower activation energy and select compromise temperature/pressure for optimal yield and cost.",
+        "Claiming a catalyst increases the final yield of product or is consumed in the reaction.",
+        "Catalyst: Lowers Ea barrier", "Explain"
+      ],
+      [
+        "S4", 2, "Energy Changes (Thermochemistry)", "Soroti", "a rural energy advisor comparing household fuels",
+        "A school kitchen compares ethanol, biogas, and charcoal briquettes by heating 200 g of water in a copper calorimeter to select the cleanest and most energy-efficient fuel per gram.",
+        "Exothermic reactions release heat to the surroundings (ΔH < 0) when bond-forming energy exceeds bond-breaking energy; endothermic reactions absorb heat (ΔH > 0).",
+        "Enthalpy Change", "Q = m c ΔT (c = 4.2 J g⁻¹ °C⁻¹)",
+        ["exothermic", "endothermic", "enthalpy", "calorimetry"],
+        "Measure mass of fuel burnt and temperature rise ΔT, compute Q = mcΔT, calculate energy per gram (kJ/g), and account for heat loss to air by shielding the flame from draughts and weighing soot emissions.",
+        "Substituting the mass of the fuel instead of the mass of water heated in Q = mcΔT.",
+        "Water Mass: 200 g (c = 4.2)", "Evaluate"
+      ],
+      [
+        "S4", 3, "Organic Chemistry: Hydrocarbons, Polymers & Soaps", "Hoima", "a petrochemical & waste-management intern",
+        "Crude oil from the Albertine Graben must be refined into LPG, petrol, and diesel, while a nearby town struggles with non-biodegradable polythene bags blocking drainage channels and wants to make local soap.",
+        "Fractional distillation separates crude oil hydrocarbons by boiling point (chain length); addition polymers like polythene resist microbial decay, whereas saponification boils vegetable oils with NaOH to form biodegradable soap.",
+        "Saponification & Cracking", "Fat/Oil + 3NaOH → Soap + Glycerol",
+        ["fractional distillation", "homologous series", "saponification", "polymerization"],
+        "Explain how shorter-chain alkanes condense near the cooler top of the fractionating column, promote recycling/reusable baskets instead of burning polythene (which emits toxic fumes), and outline boiling palm/shea oil with NaOH plus brine salting-out for soap.",
+        "Confusing saturated alkanes (CₙH₂ₙ₊₂) with unsaturated alkenes (CₙH₂ₙ) when testing with bromine water.",
+        "Alkene Test: Decolourizes Br₂(aq)", "Explain"
+      ],
+    ],
+  },
+  {
+    slug: "biology-olevel",
+    name: "Biology",
+    code: "553",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "sciences",
+    iconName: "Microscope",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Cells, classification, nutrition, transport, respiration, homeostasis, genetics, and ecology taught through Ugandan health and farm cases.",
+    topics: [
+      [
+        "S1", 1, "Cell Structure & Specialization", "Kampala", "a secondary school biology lab assistant",
+        "Students inspect onion epidermis and human cheek cells under a light microscope and ask why plant leaves stay firm in wet soil while red blood cells carry oxygen efficiently without a nucleus.",
+        "Cells are the functional units of life whose organelles (cell wall, chloroplasts, mitochondria, vacuole) adapt them specifically to tissue and organ roles.",
+        "Magnification Formula", "Total Mag = Eyepiece × Objective ; Size = Image / Mag",
+        ["cell wall", "chloroplast", "mitochondria", "cell specialization"],
+        "Point out the rigid cellulose cell wall and large sap vacuole giving plant cells turgor, contrast with flexible animal cells, and relate red blood cell biconcave shape and lack of nucleus to maximized haemoglobin and diffusion area.",
+        "Stating that the cell wall controls what enters and leaves the cell instead of the partially permeable cell membrane.",
+        "Microscope: 10× × 40× = 400×", "Compare"
+      ],
+      [
+        "S1", 2, "Classification & Diversity of Living Things", "Fort Portal", "a conservation ranger near Kibale Forest",
+        "Local students confuse mushrooms with non-green plants and bats with birds during an ecological survey, and need a reliable dichotomous key to catalogue forest species.",
+        "Taxonomy groups organisms hierarchically by shared structural and physiological traits using binomial nomenclature (Genus species) across the five kingdoms.",
+        "Taxonomic Hierarchy", "Kingdom → Phylum → Class → Order → Family → Genus → Species",
+        ["binomial nomenclature", "dichotomous key", "fungi", "mammals"],
+        "Show that mushrooms lack chlorophyll and have chitin walls (Kingdom Fungi, saprophytic), while bats possess fur, mammary glands, and give birth to live young (Class Mammalia); build paired observable-trait questions in a dichotomous key.",
+        "Classifying organisms by habitat (e.g., 'flies in air') instead of diagnostic anatomical features.",
+        "Naming: Genus (cap) + species (lower)", "Classify"
+      ],
+      [
+        "S1", 3, "Insects & Disease Vectors", "Lira", "a village health team (VHT) member",
+        "During the rainy season, a community experiences a surge in malaria and housefly-borne diarrhoea, and residents want to know which life-cycle stage to target to cut infections affordably.",
+        "Complete metamorphosis (egg → larva → pupa → adult) exposes vulnerable aquatic or breeding stages where vector populations can be broken without heavy chemical reliance.",
+        "Vector Control Cycle", "Egg → Larva → Pupa → Adult (Break habitat link)",
+        ["vector", "metamorphosis", "Anopheles mosquito", "pathogen"],
+        "Drain stagnant water and introduce larvivorous fish to eliminate mosquito larvae, sleep under insecticide-treated nets against female Anopheles adults, and cover latrines and food to block housefly mechanical transmission.",
+        "Saying the mosquito itself IS the malaria disease instead of the vector carrying the Plasmodium parasite.",
+        "Pathogen: Plasmodium spp.", "Design"
+      ],
+      [
+        "S2", 1, "Soil Science & Plant Nutrition", "Mbale", "a smallholder maize farmer in Bugisu",
+        "Maize planted on sandy hillside soil shows stunted growth and yellowing lower leaves (chlorosis) despite regular rainfall, while shaded seedlings under a mango tree turn pale and spindly.",
+        "Photosynthesis converts CO₂ and water into glucose using light energy trapped by chlorophyll; plants require soil minerals like nitrates (proteins) and magnesium (chlorophyll synthesis).",
+        "Photosynthesis Equation", "6CO₂ + 6H₂O →(light/chlorophyll) C₆H₁₂O₆ + 6O₂",
+        ["photosynthesis", "chlorophyll", "nitrates", "leaching"],
+        "Diagnose nitrate/magnesium deficiency worsened by leaching in porous sandy soil, advise adding organic compost/manure or crop rotation with legumes (nitrogen fixation), and prune overhanging shade for optimal light intensity.",
+        "Confusing photosynthesis (making glucose using light) with respiration (releasing energy from glucose continuously).",
+        "Deficiency Sign: Yellowing leaves", "Advise"
+      ],
+      [
+        "S2", 2, "Nutrition in Mammals & Enzymes", "Moroto", "a nutritionist at a regional clinic",
+        "A toddler fed almost solely on cassava porridge develops a swollen abdomen, thin reddish hair, and frequent infections; meanwhile students test how boiled saliva fails to digest starch.",
+        "Balanced diets supply carbohydrates, proteins, lipids, vitamins, minerals, fibre, and water; digestive enzymes are specific proteins that denature above optimum temperature or outside optimum pH.",
+        "Enzyme Action", "Starch + Amylase (pH ~7, 37°C) → Maltose",
+        ["kwashiorkor", "balanced diet", "enzyme denaturation", "amylase"],
+        "Diagnose kwashiorkor (severe protein deficiency), design an affordable local diet adding beans, groundnuts, silverfish (mukene), milk, and leafy greens, and explain that boiling permanently alters salivary amylase's active site.",
+        "Saying enzymes are 'killed' by heat instead of 'denatured' (since enzymes are proteins, not living organisms).",
+        "Optimum Human Temp: 37°C", "Explain"
+      ],
+      [
+        "S2", 3, "Transport in Plants & Animals", "Mbarara", "a greenhouse tomato grower and first-aider",
+        "Tomato plants wilt rapidly at midday after excess chemical fertilizer is dumped near their roots, and at a clinic a patient requires urgent transfusion from a compatible donor.",
+        "Water enters root hairs by osmosis down a water potential gradient and ascends via xylem transpiration pull; human blood transport relies on double circulation and ABO/Rhesus compatibility.",
+        "Osmosis & Transpiration", "High water potential → Low water potential (semi-permeable)",
+        ["osmosis", "plasmolysis", "transpiration", "xylem"],
+        "Explain that excess fertilizer creates a concentrated (hypertonic) soil solution drawing water out of root cells (plasmolysis); flush soil thoroughly with clean water and apply mulch. For transfusion, match ABO antigens to prevent agglutination.",
+        "Confusing xylem (transports water/minerals upward) with phloem (translocates sucrose bidirectionally).",
+        "Soil State: Hypertonic solution", "Explain"
+      ],
+      [
+        "S3", 1, "Respiration & Gaseous Exchange", "Kapchorwa", "a high-altitude athletics coach",
+        "A runner sprinting uphill develops painful leg cramps and continues breathing heavily for several minutes after crossing the finish line; nearby bakers use yeast to make dough rise.",
+        "Aerobic respiration fully oxidizes glucose for high ATP yield, whereas anaerobic respiration yields less ATP, forming lactic acid in muscles (creating oxygen debt) or ethanol + CO₂ in yeast.",
+        "Respiration Equations", "Aerobic: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + Energy",
+        ["aerobic respiration", "lactic acid", "oxygen debt", "alveoli"],
+        "Explain that sprinting exceeds oxygen supply so muscles respire anaerobically building up lactic acid; deep post-race breathing repays oxygen debt in the liver, and warm-downs enhance blood flow while yeast CO₂ expands bread dough.",
+        "Saying plants only respire at night, or thinking anaerobic respiration in humans produces ethanol.",
+        "By-product: Lactic acid (muscles)", "Explain"
+      ],
+      [
+        "S3", 2, "Excretion, Osmoregulation & Homeostasis", "Arua", "a marathon medical officer on a hot day",
+        "Two runners finish an event: one drank very little water in intense heat and passes small volumes of dark yellow urine, while a diabetic spectator shows glucose in a urine dipstick test.",
+        "Homeostasis maintains constant internal conditions; the hypothalamus releases ADH to increase collecting-duct water reabsorption when dehydrated, while insulin regulates blood glucose below the renal threshold.",
+        "Negative Feedback", "Dehydration → ↑ ADH → ↑ Water Reabsorption → Conc. Urine",
+        ["homeostasis", "ADH", "nephron", "osmoregulation"],
+        "Explain that sweating raises blood osmotic concentration, triggering pituitary ADH secretion to conserve water via concentrated urine; advise oral rehydration, and refer the spectator for diabetes screening since high blood glucose overflows nephron reabsorption.",
+        "Confusing excretion (removal of metabolic wastes like urea) with egestion (removal of undigested faeces).",
+        "Hormones: ADH & Insulin", "Explain"
+      ],
+      [
+        "S3", 3, "Coordination, Nervous System & Tropisms", "Wakiso", "a school nurse teaching adolescent safety",
+        "A student touches a hot saucepan and immediately jerks her hand away before feeling pain; in the school garden, potted bean seedlings placed near a window bend sharply toward sunlight.",
+        "Reflex arcs provide rapid, involuntary protection via receptor → sensory neurone → relay neurone (spinal cord) → motor neurone → effector; phototropism arises from uneven auxin distribution.",
+        "Reflex Arc Pathway", "Stimulus → Receptor → Sensory → CNS → Motor → Effector",
+        ["reflex arc", "synapse", "auxin", "phototropism"],
+        "Trace the spinal reflex pathway explaining how bypassing conscious brain processing prevents severe burns, and explain how auxin accumulates on the shaded shoot side stimulating faster cell elongation toward light.",
+        "Saying auxin destroys cells on the lit side rather than accelerating elongation on the shaded side.",
+        "Response: Involuntary & rapid", "Explain"
+      ],
+      [
+        "S4", 1, "Locomotion, Support & Growth", "Gulu", "a community sports physiotherapist",
+        "A footballer sustains a torn ligament after twisting a knee, while an elderly grandparent experiences brittle bones due to low calcium and vitamin D intake.",
+        "Antagonistic muscles (e.g., biceps/triceps) work across synovial joints; tendons join muscle to bone while ligaments join bone to bone, and bone matrix requires calcium, phosphate, and vitamin D.",
+        "Antagonistic Pair", "Flexor contracts + Extensor relaxes → Joint bends",
+        ["antagonistic muscles", "ligament", "tendon", "synovial joint"],
+        "Distinguish ligament (bone-to-bone stabilizer) from tendon (muscle-to-bone), advise rest/ice/immobilization for joint recovery, and recommend dairy, mukene, leafy greens, and safe morning sunlight to strengthen bone density.",
+        "Confusing tendons with ligaments or claiming muscles can push bones instead of only pulling when contracting.",
+        "Joint Type: Hinge (knee/elbow)", "Explain"
+      ],
+      [
+        "S4", 2, "Reproduction, Genetics & Inheritance", "Kampala", "a genetic counsellor at a prenatal clinic",
+        "Two healthy parents who are both heterozygous carriers of sickle-cell trait (HbA HbS) seek advice on the probability that their unborn child could inherit sickle-cell disease.",
+        "Monohybrid inheritance follows Mendelian segregation of alleles during meiosis; recessive disorders manifest when an offspring inherits two recessive alleles (HbS HbS).",
+        "Punnett Ratio", "HbA HbS × HbA HbS → 1 HbAHbA : 2 HbAHbS : 1 HbSHbS",
+        ["genotype", "phenotype", "heterozygous", "recessive allele"],
+        "Draw a clear genetic cross showing gametes (HbA, HbS) and offspring genotypes: 25% normal (HbAHbA), 50% healthy carriers (HbAHbS), and 25% sickle-cell disease (HbSHbS); counsel with empathy on early screening and malaria protection.",
+        "Stating that a 25% chance means if the first child has the condition, the next three children are guaranteed unaffected.",
+        "Carrier Cross: 25% HbS HbS risk", "Analyse"
+      ],
+      [
+        "S4", 3, "Ecology, Food Webs & Conservation", "Jinja", "an environmental officer monitoring Lake Victoria",
+        "Runoff from fertilizer-heavy lakeside farms triggers dense green algal blooms followed by widespread fish deaths, while deforestation along wetlands accelerates flooding.",
+        "Excess nitrates and phosphates cause eutrophication, blocking sunlight and fueling decomposer respiration that depletes dissolved oxygen; energy transfers along food chains with ~90% loss per trophic level.",
+        "Eutrophication Chain", "Runoff → Algal Bloom → Decay → O₂ Depletion → Fish Kill",
+        ["eutrophication", "trophic level", "decomposers", "biodiversity"],
+        "Explain the oxygen-depletion chain clearly, recommend wetland buffer strips (papyrus filters nutrients), controlled organic fertilizer use, and community waste treatment to restore dissolved oxygen and lake biodiversity.",
+        "Saying algae directly poison fish instead of explaining bacterial decomposition depleting dissolved oxygen.",
+        "Energy Transfer: ~10% per level", "Evaluate"
+      ],
+    ],
+  },
+  {
+    slug: "english-language-olevel",
+    name: "English Language",
+    code: "112",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "languages",
+    iconName: "BookText",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Functional writing, comprehension, summary, grammar in context, formal communication, and persuasive speaking for real life.",
+    topics: [
+      [
+        "S1", 1, "Personal & Informal Communication", "Mukono", "a newly admitted Senior One student",
+        "A boarding student wants to write a warm letter to her parents describing her first month at school, explaining a lost geometry set, and politely requesting a replacement on visiting day.",
+        "Effective informal communication matches tone, register, and structure (sender's address, date, friendly salutation, coherent paragraphs, warm sign-off) to the audience and purpose.",
+        "Letter Layout", "Address & Date → Dear [Name] → Intro · Body · Request → Yours lovingly",
+        ["register", "informal tone", "paragraphing", "audience"],
+        "Place only the sender's address and date at top right, open with a warm greeting, organize body paragraphs logically (life at school, how the set was lost, polite request), and end with an affectionate sign-off and first name.",
+        "Mixing formal phrases like 'Dear Sir/Madam' and 'Yours faithfully' into a personal letter to parents.",
+        "Target Length: 180–250 words", "Compose"
+      ],
+      [
+        "S1", 2, "Reading Comprehension & Inference", "Mbale", "a youth magazine reader analyzing an article",
+        "Students read a narrative about a community restoring a degraded river and must extract both stated facts, contextual word meanings, and the writer's implied attitude toward plastic litter.",
+        "Strong comprehension distinguishes literal retrieval from inference and derives vocabulary meaning from surrounding syntactic and semantic clues rather than guesswork.",
+        "Context Clue Method", "Locate clue → Check tone/part of speech → Paraphrase in own words",
+        ["inference", "context clues", "paraphrasing", "writer's attitude"],
+        "Answer literal questions concisely using own words where possible, justify inferential answers with specific textual evidence, and match vocabulary meanings in the exact grammatical form (tense/part of speech) of the original word.",
+        "Copying entire unedited paragraphs from the passage hoping the examiner will pick out the right sentence.",
+        "Skill: Literal vs Inferential", "Analyse"
+      ],
+      [
+        "S2", 1, "Formal Letters & Official Applications", "Kampala", "a school prefect seeking sponsorship",
+        "The Environmental Club wants to write an official letter to the District Forest Officer requesting 500 indigenous tree seedlings for World Environment Day and explaining how learners will care for them.",
+        "Formal letters demand objective tone, two addresses, formal salutation, a concise underlined subject line (RE:), clear justification, and matching complimentary close.",
+        "Salutation-Close Match", "Dear Sir/Madam → Yours faithfully ; Dear Mr. X → Yours sincerely",
+        ["formal register", "subject line", "complimentary close", "conciseness"],
+        "Include sender's and recipient's official addresses, date, Dear Sir/Madam, clear RE: line, three focused paragraphs (purpose, impact/care plan, polite call to action), and close with 'Yours faithfully,' signature, and printed name/title.",
+        "Using contractions ('can't', 'don't'), slang, or pairing 'Dear Sir/Madam' with 'Yours sincerely'.",
+        "Format: Two-address official", "Compose"
+      ],
+      [
+        "S2", 2, "Functional Grammar, Tenses & Voice", "Jinja", "a school newsletter student editor",
+        "Draft articles submitted for the termly magazine contain shifted tenses, dangling modifiers, and repetitive active sentences that weaken clarity in a science-fair report.",
+        "Consistent verb tense preserves timeline clarity; passive voice emphasizes actions or processes in scientific/formal reports, while subject-verb agreement ensures grammatical precision.",
+        "Voice Conversion", "Active: S + V + O → Passive: O + be + Past Participle (+ by S)",
+        ["subject-verb agreement", "passive voice", "tense consistency", "punctuation"],
+        "Check every clause for singular/plural concord (especially with 'neither...nor' and collective nouns), shift process steps to crisp passive voice ('Water was heated to 80°C'), and eliminate comma splices with appropriate conjunctions or full stops.",
+        "Changing the original tense when converting a sentence from active to passive voice.",
+        "Rule: Concord & tense unity", "Edit"
+      ],
+      [
+        "S3", 1, "Summary Writing & Note-Making", "Mbarara", "a student assistant briefing a headteacher",
+        "A 450-word health ministry circular explains the causes, effects, and prevention of teenage substance abuse, and the headteacher needs a crisp 100-word continuous prose summary focusing strictly on prevention measures.",
+        "UNEB summary writing isolates only points directly answering the prompt, discards examples/statistics/repetitions, and fuses ideas in the writer's own words within the exact word limit.",
+        "Summary Strategy", "Identify focus → Extract key points → Combine in prose → Count words",
+        ["main ideas", "word limit", "continuous prose", "paraphrase"],
+        "Underline only prevention points in the passage, list rough points leaving out anecdotes, rewrite into one cohesive paragraph using transition linkers (furthermore, additionally, finally), verify every point aligns with the prompt, and state exact word count.",
+        "Including causes and effects when the prompt asks solely for prevention, or writing bullet points instead of continuous prose.",
+        "Word Limit: Strict ≤ 100 words", "Summarize"
+      ],
+      [
+        "S3", 2, "Speeches, Debates & Argumentative Essays", "Gulu", "a student council candidate addressing assembly",
+        "During an inter-school debate on 'Smartphones should be permitted in secondary schools for research', the speaker must persuade judges using balanced logic while refuting the opposing side respectfully.",
+        "Persuasive writing combines a clear thesis, structured PEEL paragraphs (Point, Evidence, Explanation, Link), counter-argument rebuttal, and rhetorical devices suited to the audience.",
+        "PEEL Paragraph", "Point → Evidence/Example → Explanation → Link to Thesis",
+        ["thesis statement", "counter-argument", "rhetorical question", "cohesion"],
+        "Open by greeting the audience and stating a clear stand, develop three distinct arguments backed by realistic school scenarios, concede one valid concern (distraction) before refuting it with regulated-use rules, and end with a memorable appeal.",
+        "Sitting on the fence without taking a clear stance or attacking opponents personally instead of addressing arguments.",
+        "Structure: Intro · 3 Points · Rebuttal", "Argue"
+      ],
+      [
+        "S4", 1, "Reports, Minutes & Notices", "Wakiso", "the secretary of a school disciplinary & safety committee",
+        "Following a minor fire in the school kitchen, the Principal asks the committee secretary to submit a formal investigative report detailing findings, causes, and actionable recommendations.",
+        "Formal reports use objective third-person language, clear numbered subheadings (Title, Introduction/Terms of Reference, Findings, Conclusion, Recommendations), and factual precision without speculation.",
+        "Report Framework", "Title → Intro → Procedure → Findings → Conclusion → Recommendations",
+        ["objective tone", "findings", "recommendations", "terms of reference"],
+        "Write an informative title with date, state who commissioned the report and why, present verified findings logically, distinguish facts from conclusions, and list specific, practical recommendations (e.g., fire extinguishers, wiring checks) signed off cleanly.",
+        "Writing a report as an emotional narrative story in the first person ('I was so scared when I saw smoke').",
+        "Tone: Objective, past tense", "Compose"
+      ],
+      [
+        "S4", 2, "Creative Narrative, Description & Direct/Indirect Speech", "Kasese", "a contributor to a national youth anthology",
+        "A student writes an engaging scenario story illustrating how teamwork saved a stranded market truck during a storm, incorporating vivid sensory detail and accurately reported dialogue.",
+        "Compelling narratives balance plot arc (exposition, rising action, climax, resolution), sensory imagery, and exact tense/pronoun backshift when converting between direct and reported speech.",
+        "Reported Speech Shift", "Present → Past · 'today' → 'that day' · 'here' → 'there'",
+        ["sensory imagery", "plot arc", "reported speech", "dialogue punctuation"],
+        "Hook the reader directly in the setting using 'show, don't tell' imagery, pace events toward a realistic climax, punctuate direct speech carefully with new paragraphs per speaker, and apply accurate tense/time backshifts in indirect reporting.",
+        "Writing a long, slow introduction about waking up and brushing teeth that leaves little space for the central conflict.",
+        "Target: 350–450 words", "Compose"
+      ],
+    ],
+  },
+  {
+    slug: "history-political-education-olevel",
+    name: "History & Political Education",
+    code: "241",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "humanities",
+    iconName: "Landmark",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "East African history, migrations, pre-colonial states, colonialism, nationalism, constitutionalism, governance, and civic duty.",
+    topics: [
+      [
+        "S1", 1, "Sources of History & Origin of Man", "Fort Portal", "a museum guide hosting students at Nyero/Kampala",
+        "Elders tell conflicting oral stories about an ancient settlement while archaeologists uncover iron-smelting slag and pottery shards at the same site; learners must assess which evidence is most reliable.",
+        "Historical inquiry cross-checks (triangulates) primary and secondary sources—archaeology, oral tradition, linguistics, written records—to minimize bias and reconstruct accurate narratives.",
+        "Source Evaluation", "Origin → Purpose → Corroboration → Limitation",
+        ["archaeology", "oral tradition", "primary source", "corroboration"],
+        "Explain the strengths and weaknesses of both sources (oral tradition captures cultural values but faces memory distortion; archaeology provides tangible dated artefacts but lacks spoken motives), and recommend cross-checking both together.",
+        "Dismissing oral tradition completely as useless or treating written records as 100% free from bias.",
+        "Method: Source triangulation", "Evaluate"
+      ],
+      [
+        "S1", 2, "Migration & Settlement in East Africa", "Soroti", "a cultural heritage coordinator planning a peace festival",
+        "Youth from Bantu, Nilotic, and Cushitic backgrounds debate why their ancestors settled in different regions of Uganda and how historical interaction shaped today's shared culture.",
+        "Historical migrations were driven by push-pull factors (population pressure, drought, pasture, iron technology, trade) and resulted in cultural assimilation, new crops, and diverse political systems.",
+        "Migration Framework", "Push/Pull Causes → Routes → Social/Economic/Political Impacts",
+        ["Bantu migration", "Luo migration", "cultural assimilation", "push-pull factors"],
+        "Compare causes such as fertile soils for Bantu cultivators and pasture for Nilotic pastoralists, then highlight constructive outcomes—intermarriage, ironworking diffusion, language borrowing, and trade—to foster national unity today.",
+        "Listing causes of migration without linking them to lasting cultural and economic impacts in modern Uganda.",
+        "Groups: Bantu, Nilotic, Cushitic", "Explain"
+      ],
+      [
+        "S2", 1, "Pre-Colonial Societies & East African Coastal Trade", "Kampala", "a civic educator comparing governance models",
+        "A student committee researching leadership compares centralized kingdoms (Buganda, Bunyoro) with decentralized societies (Acholi, Iteso) and studies how long-distance trade transformed interior communities.",
+        "Pre-colonial African societies possessed sophisticated governance systems—hierarchical monarchies with standing armies or consensus-based clan councils—connected globally via Indian Ocean trade networks.",
+        "Governance Comparison", "Centralized (King/Lukiiko) vs Decentralized (Council of Elders)",
+        ["centralized state", "decentralized society", "long-distance trade", "Indian Ocean"],
+        "Contrast decision-making, taxation, and conflict resolution in Buganda vs Iteso/Acholi, showing both maintained law and order effectively, and explain how coastal trade introduced new goods/Kiswahili alongside destructive slave raids.",
+        "Portraying decentralized societies as disorganized simply because they lacked a single hereditary king.",
+        "Trade Hubs: Kilwa, Mombasa, Zanzibar", "Compare"
+      ],
+      [
+        "S2", 2, "Colonial Rule, Collaboration & Resistance", "Hoima", "a local historian leading a heritage dialogue",
+        "Students visit the Omukama Kabalega memorial and debate why some East African leaders resisted colonial rule militarily (Kabalega, Maji Maji) while others negotiated agreements (1900 Buganda Agreement).",
+        "African responses to European imperialism were strategic decisions shaped by local rivalries, military capacity, missionary influence, and survival calculations—not simple cowardice or hostility.",
+        "Response Analysis", "Context + Motive → Strategy (Resist/Collaborate) → Consequence",
+        ["indirect rule", "1900 Buganda Agreement", "resistance", "imperialism"],
+        "Explain both collaboration (preserving internal autonomy or gaining allies against rivals) and armed resistance (defending sovereignty and land), evaluating short-term and long-term effects on Uganda's borders, land tenure, and unity.",
+        "Judging historical leaders purely in moral extremes without analyzing their strategic context.",
+        "Key Event: 1900 Agreement", "Evaluate"
+      ],
+      [
+        "S3", 1, "Nationalism & Struggle for Independence", "Jinja", "a youth civic club organizer",
+        "As Uganda marks Independence Day, learners investigate how World War II veterans, trade unions, political parties (UNC, DP, UPC), and the press mobilized citizens to end colonial rule in 1962.",
+        "African nationalism grew from economic grievances (forced cash crops, unfair pricing), colonial exclusion, educated elites, returning WWII soldiers, and pan-African solidarity.",
+        "Decolonization Chain", "Grievances + WWII Catalyst → Political Parties → Self-Rule",
+        ["nationalism", "decolonization", "political parties", "pan-Africanism"],
+        "Trace internal factors (land/price grievances, 1945/1949 riots, educated elites) alongside external catalysts (WWII, UN Charter, India/Ghana independence), showing how peaceful negotiation and mass mobilization secured sovereignty.",
+        "Focusing only on external factors while ignoring grassroots African resistance and trade unions.",
+        "Milestone: 9 Oct 1962", "Explain"
+      ],
+      [
+        "S3", 2, "Constitutionalism, Democracy & Human Rights", "Kampala", "a student parliament speaker resolving a dispute",
+        "A community opposes the sudden closure of a local public market without consultation, raising questions about citizen rights, duties, separation of powers, and lawful redress under the 1995 Constitution.",
+        "Constitutional governance rests on rule of law, separation of powers (Executive, Legislature, Judiciary), checks and balances, and balancing fundamental human rights with civic responsibilities.",
+        "Arms of Government", "Legislature (Makes) · Executive (Implements) · Judiciary (Interprets)",
+        ["separation of powers", "rule of law", "human rights", "civic duty"],
+        "Explain how citizens can seek lawful redress via peaceful petition, local council representatives, or judicial review rather than violent riots, showing how the three arms of government limit abuse of power.",
+        "Treating human rights as absolute without acknowledging accompanying duties and respect for others' rights.",
+        "Framework: 1995 Constitution", "Advise"
+      ],
+      [
+        "S4", 1, "Post-Independence Governance & Regional Integration", "Bushenyi", "a cross-border trader at Katuna/Busia",
+        "Traders transporting agricultural produce between Uganda, Kenya, and Rwanda benefit from reduced tariffs under the East African Community (EAC) yet still face delays from non-tariff barriers.",
+        "Regional integration (EAC, AU, COMESA) pools markets, lowers trade barriers, boosts infrastructure, and strengthens collective diplomacy, though hampered by sovereignty concerns and overlapping memberships.",
+        "Integration Balance", "Benefits (Market/Peace/Mobility) vs Challenges (Tariffs/Politics)",
+        ["East African Community", "common market", "non-tariff barriers", "sovereignty"],
+        "Highlight concrete benefits of EAC (larger consumer market, single customs territory, free movement of labour), diagnose persistent challenges (border delays, divergent policies), and suggest practical reforms like harmonized digital customs.",
+        "Listing only achievements of the EAC without evaluating the real obstacles facing ordinary traders.",
+        "Bloc: EAC & African Union", "Evaluate"
+      ],
+      [
+        "S4", 2, "Peacebuilding, Conflict Resolution & Global Relations", "Gulu", "a community reconciliation facilitator",
+        "Two neighbouring sub-counties clash over grazing corridors during a severe drought, and elders propose combining traditional restorative justice (Mato Oput) with formal mediation.",
+        "Sustainable peace addresses root structural causes of conflict (resource scarcity, exclusion) through dialogue, mediation, transitional justice, and equitable resource-sharing agreements.",
+        "Conflict Resolution", "Root Cause → Mediation/Dialogue → Reconciliation → Prevention",
+        ["conflict resolution", "restorative justice", "mediation", "peacebuilding"],
+        "Show how combining traditional accountability and community reconciliation with formal local-government water/grazing agreements heals social trust and prevents recurring violence far better than punitive force alone.",
+        "Confusing temporary suppression of fighting with lasting positive peace that addresses root causes.",
+        "Model: Traditional + Formal", "Design"
+      ],
+    ],
+  },
+  {
+    slug: "geography-olevel",
+    name: "Geography",
+    code: "273",
+    levelGroup: "O-Level",
+    paperType: "Compulsory",
+    department: "humanities",
+    iconName: "Globe",
+    classes: ["S1", "S2", "S3", "S4"],
+    description: "Map reading, fieldwork, East African landforms, climate, drainage, agriculture, industry, urbanization, and sustainability.",
+    topics: [
+      [
+        "S1", 1, "Map Reading, Grid References & Relief", "Kabale", "a district planner studying a 1:50,000 topographic sheet",
+        "Engineers planning a feeder road between two trading centres must read six-figure grid references, calculate straight-line and road distances, and avoid steep contour cliffs.",
+        "Topographic maps use Eastings (vertical) then Northings (horizontal) for grid references, representative fractions for scale, and contour spacing to reveal slope steepness and landforms.",
+        "Grid & Gradient", "Grid: Eastings then Northings ; Gradient = Vertical Interval / Horizontal Eq.",
+        ["grid reference", "contour lines", "gradient", "map scale"],
+        "Locate features with 6-figure grid references (Eastings first), measure curved road length with thread/paper strip converting via 1:50,000 (2 cm = 1 km), and route the road where contours are widely spaced to lower construction costs.",
+        "Reading Northings before Eastings or forgetting to convert both vertical and horizontal distances into the same unit for gradient.",
+        "Map Scale: 1:50,000 (2 cm = 1 km)", "Calculate"
+      ],
+      [
+        "S1", 2, "Weather, Climate & Vegetation in East Africa", "Kasese", "an agricultural extension officer near Mt. Rwenzori",
+        "Farmers on the windward side of a mountain enjoy abundant rainfall and lush crops, whereas a community just 30 km away on the leeward plain faces persistent dry spells and thorny scrub.",
+        "Relief (orographic) rainfall forms when moist winds rise over highlands, cool, and condense on the windward slope, leaving dry descending air (rain shadow) on the leeward side.",
+        "Climate Drivers", "Altitude + Prevailing Winds + Latitude + Water Bodies",
+        ["relief rainfall", "rain shadow", "leeward side", "altitude"],
+        "Explain condensation on the windward slope and adiabatic warming on the leeward slope; advise leeward farmers to adopt drought-tolerant crops (sorghum, millet), drip irrigation, and rainwater harvesting.",
+        "Confusing weather (short-term atmospheric state) with climate (long-term average over 30+ years).",
+        "Lapse Rate: ~6.5°C per 1,000 m", "Explain"
+      ],
+      [
+        "S2", 1, "Landforms: Vulcanicity, Faulting & Rift Valley", "Mbale", "a disaster-risk officer in Bududa (Mt. Elgon)",
+        "Heavy rains trigger mudslides on densely farmed volcanic slopes of Mt. Elgon, yet residents remain reluctant to leave because the volcanic soils yield high coffee and matooke harvests.",
+        "Tectonic and volcanic processes create both high-value opportunities (fertile soils, geothermal power, tourism, minerals) and severe geohazards (landslides, earthquakes, steep transport barriers).",
+        "Human-Landform Link", "Process → Landform → Economic Potential + Hazard Mitigation",
+        ["vulcanicity", "faulting", "landslides", "terracing"],
+        "Acknowledge why fertile volcanic soils attract dense settlement, explain how deforestation and slope undercutting trigger mass wasting, and recommend contour terracing, agroforestry, early-warning systems, and safe resettlement on stable land.",
+        "Suggesting forced relocation without addressing the livelihood attractions of fertile volcanic soils.",
+        "Region: Mt. Elgon / Rift Valley", "Evaluate"
+      ],
+      [
+        "S2", 2, "Drainage, Wetlands & Fishing in East Africa", "Jinja", "a fisheries officer monitoring Lake Victoria & Kyoga",
+        "Catch sizes of Nile perch and tilapia have declined sharply over five years due to undersized fishing nets, water hyacinth, and reclamation of shoreline papyrus swamps for brick-making.",
+        "Wetlands act as natural water filters, flood sponges, and fish breeding nurseries; sustainable fisheries balance harvest rates with ecological regeneration.",
+        "Sustainability Rule", "Harvest Rate ≤ Natural Reproduction & Habitat Capacity",
+        ["wetland conservation", "overfishing", "water hyacinth", "aquaculture"],
+        "Enforce regulated net mesh sizes and closed breeding seasons, restore shoreline papyrus buffer zones, promote biological control of water hyacinth, and encourage cage/pond aquaculture and cold-chain processing to cut post-harvest loss.",
+        "Listing problems of fishing without linking each challenge to a feasible, community-supported conservation measure.",
+        "Key Lakes: Victoria, Kyoga, Albert", "Advise"
+      ],
+      [
+        "S3", 1, "Agriculture & Irrigation Schemes", "Kasese", "a manager at the Mubuku Irrigation Scheme",
+        "Smallholder farmers transitioning from rain-fed subsistence farming to irrigated commercial horticulture face water-sharing disputes, rising soil salinity, and fluctuating market prices.",
+        "Modernizing agriculture shifts output from subsistence to market surplus through irrigation, improved seeds, and cooperatives, while requiring drainage and value-addition to sustain profits.",
+        "Farming System", "Inputs (land/water/capital) → Processes → Outputs & Markets",
+        ["irrigation", "subsistence farming", "salinization", "value addition"],
+        "Introduce scheduled water-user committees, switch from flood to drip/furrow irrigation with proper drainage to prevent salt build-up, and establish farmer cooperatives with cold storage and direct agro-processing contracts.",
+        "Ignoring environmental side effects of irrigation such as waterlogging, salinization, and waterborne diseases.",
+        "Case: Mubuku / Doho Schemes", "Evaluate"
+      ],
+      [
+        "S3", 2, "Mining, Energy & Industrialization", "Hoima", "an environmental & regional planner in the Albertine Graben",
+        "Oil development in western Uganda and limestone mining in Tororo create jobs and infrastructure, yet communities worry about dust pollution, habitat disruption in Murchison Falls, and land compensation.",
+        "Industrial and extractive location balances raw materials, power, transport, labour, and markets, while sustainable development mandates Environmental Impact Assessments (EIA) and local benefit-sharing.",
+        "Location Factors", "Raw Material + Power + Transport + Market + Policy",
+        ["industrialization", "non-renewable resource", "EIA", "sustainable development"],
+        "Weigh economic gains (revenue, roads, employment, local content) against ecological/social risks (oil spills, dust, displacement), and advocate strict EIA compliance, renewable energy diversification (solar/hydro), and transparent compensation.",
+        "Giving a one-sided essay that praises mining revenue while completely overlooking environmental and community impacts.",
+        "Energy Mix: Hydro, Solar, Oil", "Evaluate"
+      ],
+      [
+        "S4", 1, "Population, Migration & Urbanization", "Kampala", "an urban planner analyzing rapid city growth",
+        "Kampala's daytime population swells dramatically due to rural-urban migration, creating informal settlements in low-lying wetlands, heavy traffic congestion, and strained waste collection.",
+        "Rapid urbanization stems from rural push factors and urban pull factors; unchecked growth outpaces housing, drainage, and transport services unless decentralized to regional cities.",
+        "Demographic Formula", "Growth = (Births − Deaths) + (Immigration − Emigration)",
+        ["rural-urban migration", "urbanization", "population density", "decentralization"],
+        "Recommend investing in regional cities (Gulu, Mbarara, Jinja, Mbale) and rural agro-industries to reduce push-pull pressure, improving mass public transit, upgrading informal settlement sanitation, and enforcing drainage zoning.",
+        "Confusing population density (people per km²) with total population size.",
+        "Trend: High youth dependency", "Propose"
+      ],
+      [
+        "S4", 2, "Fieldwork & Geographic Data Presentation", "Entebbe", "a Senior Four geography fieldwork leader",
+        "Students conduct a field study of a local landing site or trading centre and must select suitable data-collection methods, sketch a panorama/map, and resolve challenges like uncooperative respondents.",
+        "Geographical fieldwork integrates pre-field planning (topic, objectives, tools), primary field methods (observation, interviewing, measurement, recording), and evidence-based post-field analysis.",
+        "Fieldwork Cycle", "Topic & Objectives → Methods → Data Recording → Findings & Follow-up",
+        ["fieldwork objectives", "observation", "interviewing", "sketch map"],
+        "Formulate measurable, action-verb objectives ('To find out...'), pair each objective with specific tools (questionnaire, tape measure, compass), draw labelled sketch maps with title/key/frame/north arrow, and clearly distinguish field problems from study-area problems.",
+        "Confusing problems faced by the researcher during fieldwork (e.g., rain, language barrier) with problems facing the local community studied.",
+        "Output: Title · Key · Frame · Compass", "Design"
+      ],
+    ],
+  },
+];

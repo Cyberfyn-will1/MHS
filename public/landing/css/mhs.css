@@ -1,0 +1,805 @@
+
+/* ------------------------------------------------------------------
+ * Mengo Hub theme tokens (from the original public/style.css palette)
+ * ------------------------------------------------------------------ */
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1e40af;
+  --navy: #0f172a;
+  --navy-2: #1e293b;
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #f59e0b;
+  --radius: 12px;
+  --mhs-cyan: #22d3ee;
+  --mhs-purple: #a855f7;
+  --mhs-green: #34d399;
+  --mhs-amber: #fbbf24;
+  --mhs-red: #f87171;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- shared app components ---------- */
+.mhs-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.btn-light {
+  background: #fff;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+.btn-light:hover {
+  background: #f8fafc;
+}
+.input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+.blueprint-bg {
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(37, 99, 235, 0.35), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(168, 85, 247, 0.22), transparent 55%),
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+}
+.page-enter {
+  animation: mhs-page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes mhs-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Construction system — the interface is DRAWN into existence.
+ * Nothing is visible until a cursor has traced it (layout is never
+ * affected: elements keep their box, they are simply not yet real).
+ * ------------------------------------------------------------------ */
+.mhs-unbuilt {
+  opacity: 0;
+  pointer-events: none;
+}
+.mhs-materialize {
+  animation: mhs-materialize 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes mhs-materialize {
+  0% {
+    filter: brightness(1.55) saturate(1.15);
+  }
+  55% {
+    filter: brightness(1.12) saturate(1.04);
+  }
+  100% {
+    filter: none;
+  }
+}
+/* artistic treatment while a photograph is being developed */
+.mhs-image-art {
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(34, 211, 238, 0.42), transparent 60%),
+    radial-gradient(120% 90% at 85% 85%, rgba(168, 85, 247, 0.4), transparent 62%),
+    linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    rgba(15, 23, 42, 0.55);
+  background-size: auto, auto, 14px 14px, 14px 14px, auto;
+  mix-blend-mode: screen;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.55);
+}
+.mhs-trace-letters text {
+  paint-order: stroke;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mhs-materialize {
+    animation: none;
+  }
+}
+
+/* ---------- overlay layers ---------- */
+.mhs-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+  overflow: hidden;
+  contain: strict;
+}
+.mhs-overlay-svg,
+.mhs-overlay-canvas,
+.mhs-overlay-html {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mhs-overlay-html > * {
+  pointer-events: none !important;
+}
+.mhs-clone {
+  border-radius: inherit;
+  transition: box-shadow 0.25s ease;
+}
+.mhs-cursor {
+  will-change: transform;
+}
+.mhs-cursor-label {
+  font: 600 10px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.mhs-cursor-pill {
+  filter: drop-shadow(0 2px 4px rgba(2, 6, 23, 0.35));
+}
+.mhs-cursor-status {
+  font: 500 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  paint-order: stroke;
+  stroke: rgba(15, 23, 42, 0.7);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  letter-spacing: 0.02em;
+}
+.mhs-ruler-text,
+.mhs-section-text {
+  font: 600 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.05em;
+}
+.mhs-l-traces path,
+.mhs-l-guides path,
+.mhs-l-guides line {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ------------------------------------------------------------------
+ * 3D stage — pages tilt like cube faces
+ * ------------------------------------------------------------------ */
+.mhs-stage {
+  position: relative;
+  perspective: 1500px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+}
+.mhs-page {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.mhs-page-in {
+  animation: mhs-page-in var(--dur, 620ms) cubic-bezier(0.22, 0.75, 0.15, 1) both;
+}
+.mhs-page-out {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: mhs-page-out var(--dur, 620ms) cubic-bezier(0.4, 0, 0.9, 0.4) both;
+}
+.mhs-stage-left .mhs-page-in { --from: rotateY(26deg) translateX(24px) translateZ(-190px); }
+.mhs-stage-left .mhs-page-out { --to: rotateY(-26deg) translateX(-24px) translateZ(-190px); }
+.mhs-stage-right .mhs-page-in { --from: rotateY(-26deg) translateX(-24px) translateZ(-190px); }
+.mhs-stage-right .mhs-page-out { --to: rotateY(26deg) translateX(24px) translateZ(-190px); }
+.mhs-stage-up .mhs-page-in { --from: rotateX(-24deg) translateY(22px) translateZ(-190px); }
+.mhs-stage-up .mhs-page-out { --to: rotateX(24deg) translateY(-22px) translateZ(-190px); }
+.mhs-stage-down .mhs-page-in { --from: rotateX(24deg) translateY(-22px) translateZ(-190px); }
+.mhs-stage-down .mhs-page-out { --to: rotateX(-24deg) translateY(22px) translateZ(-190px); }
+@keyframes mhs-page-in {
+  from { opacity: 0; transform: var(--from, rotateY(18deg) translateZ(-160px)); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mhs-page-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: var(--to, rotateY(-18deg) translateZ(-160px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mhs-page-in, .mhs-page-out { animation-duration: 1ms !important; }
+}
+
+/* ------------------------------------------------------------------
+ * Boot sequence — blank canvas → welcome → construction team
+ * ------------------------------------------------------------------ */
+.mhs-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+.mhs-boot-blank { background: #ffffff; }
+.mhs-boot-handoff { opacity: 0; visibility: hidden; }
+.mhs-boot-panel {
+  width: min(92vw, 460px);
+  text-align: center;
+  animation: mhs-boot-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes mhs-boot-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.mhs-boot-logo {
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #1e40af);
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+}
+.mhs-boot-title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+.mhs-boot-title span { color: #2563eb; }
+.mhs-boot-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.mhs-boot-bar {
+  margin: 22px auto 8px;
+  height: 4px;
+  width: 100%;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.mhs-boot-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #22d3ee, #2563eb, #a855f7);
+  transition: width 0.3s ease;
+}
+.mhs-boot-status {
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #64748b;
+}
+.mhs-boot-workers {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+.mhs-boot-workers li {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  opacity: 0.25;
+  transform: translateX(-6px);
+  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.mhs-boot-workers li.on {
+  opacity: 1;
+  transform: none;
+  border-color: color-mix(in srgb, var(--c) 45%, #e2e8f0);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 14%, transparent);
+}
+.mhs-boot-workers .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.mhs-boot-workers .who {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.mhs-boot-workers .what {
+  grid-column: 2;
+  font: 500 10.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #64748b;
+}
+.mhs-boot-skip {
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.mhs-boot-skip:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .mhs-boot-panel { animation: none; }
+  .mhs-boot-workers li { transition: none; }
+}
+
+/* ------------------------------------------------------------------
+ * Advanced interactive 3D cube
+ * ------------------------------------------------------------------ */
+.mhs-cube-root {
+  position: fixed;
+  z-index: 2147482000;
+  --size: 68px;
+  width: calc(var(--size) * 1.5);
+  height: calc(var(--size) * 1.5);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.mhs-cube-root.bottom-right {
+  right: 14px;
+  bottom: 14px;
+}
+.mhs-cube-root.top-right {
+  /* docked inside the 64px header so it never covers page controls */
+  --size: 50px;
+  right: 10px;
+  top: -6px;
+}
+[data-cube="top-right"] header > div:first-child {
+  padding-right: 96px;
+}
+.mhs-cube-root:focus-visible .mhs-cube-scene {
+  outline: 2px solid var(--mhs-cyan);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.mhs-cube-scene {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  perspective: calc(var(--size) * 5);
+  perspective-origin: 50% 40%;
+  cursor: grab;
+  transition: transform 0.25s ease;
+}
+.mhs-cube-root.grabbed .mhs-cube-scene {
+  cursor: grabbing;
+  transform: scale(1.14);
+}
+.mhs-cube-root.open .mhs-cube-scene {
+  transform: scale(1.3);
+}
+.mhs-cube-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -26%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.45), rgba(2, 6, 23, 0.1) 55%, transparent 72%);
+  filter: blur(2px);
+  animation: mhs-shadow 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.mhs-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: mhs-bob 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+.mhs-cube-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.mhs-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(30, 41, 59, 0.62) 60%, rgba(15, 23, 42, 0.8));
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 16px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
+  backface-visibility: hidden;
+  overflow: hidden;
+  color: #f8fafc;
+  transition: box-shadow 0.3s ease, background 0.3s ease;
+}
+.mhs-face::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: mhs-sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.mhs-face .circuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  color: var(--accent);
+}
+.mhs-face .circuit .pulse {
+  stroke-dasharray: 6 30;
+  animation: mhs-dash 2.6s linear infinite;
+}
+.mhs-face .icon {
+  position: relative;
+  font-size: calc(var(--size) * 0.3);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent);
+  animation: mhs-icon-float 3.2s ease-in-out infinite;
+}
+.mhs-face .label {
+  position: relative;
+  font: 700 calc(var(--size) * 0.12) / 1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.92);
+}
+.mhs-face.front-face {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mhs-face.opening {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 55%, #0f172a), color-mix(in srgb, var(--accent) 30%, #0f172a));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 0 36px var(--accent);
+}
+/* inner mechanism */
+.mhs-core {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.mhs-core-glow {
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--mhs-cyan) 30%, rgba(34, 211, 238, 0.15) 60%, transparent 72%);
+  animation: mhs-core 2.4s ease-in-out infinite;
+}
+.mhs-core-ring {
+  position: absolute;
+  left: 15%;
+  top: 15%;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  border: 1px solid rgba(34, 211, 238, 0.75);
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.5);
+}
+.mhs-core-ring.r1 {
+  animation: mhs-ring1 4s linear infinite;
+}
+.mhs-core-ring.r2 {
+  border-color: rgba(168, 85, 247, 0.75);
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.5);
+  animation: mhs-ring2 5.2s linear infinite;
+}
+.mhs-core-ring.r3 {
+  border-color: rgba(96, 165, 250, 0.7);
+  animation: mhs-ring3 6.4s linear infinite;
+}
+.mhs-inner {
+  position: absolute;
+  inset: 32%;
+  transform-style: preserve-3d;
+  animation: mhs-inner-spin 9s linear infinite;
+}
+.mhs-inner-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(168, 85, 247, 0.75);
+  background: rgba(168, 85, 247, 0.08);
+  box-shadow: inset 0 0 6px rgba(168, 85, 247, 0.4);
+}
+.mhs-cube-dots {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+}
+.mhs-cube-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 50%;
+  background: var(--c, var(--mhs-cyan));
+  box-shadow: 0 0 6px var(--c, var(--mhs-cyan));
+  animation: mhs-orbit var(--d, 6s) linear infinite;
+  animation-delay: var(--o, 0s);
+  opacity: 0.85;
+}
+.mhs-cube-root.grabbed .mhs-core-glow,
+.mhs-cube-root.open .mhs-core-glow {
+  animation-duration: 0.9s;
+}
+.mhs-cube-tip {
+  position: absolute;
+  right: calc(100% - 4px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  white-space: nowrap;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: 600 11px/1.2 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+}
+.mhs-cube-tip small {
+  display: block;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.mhs-cube-root.tip .mhs-cube-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.mhs-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--x) var(--y), color-mix(in srgb, var(--accent) 85%, #fff) 0%, var(--accent) 18%, #0f172a 60%);
+  clip-path: circle(0px at var(--x) var(--y));
+  animation: mhs-portal 0.95s cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+}
+@keyframes mhs-portal {
+  0% {
+    clip-path: circle(0px at var(--x) var(--y));
+    opacity: 1;
+  }
+  45% {
+    clip-path: circle(160vmax at var(--x) var(--y));
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(160vmax at var(--x) var(--y));
+    opacity: 0;
+  }
+}
+@keyframes mhs-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes mhs-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.6;
+  }
+}
+@keyframes mhs-sheen {
+  0%,
+  60% {
+    transform: translateX(-70%);
+  }
+  100% {
+    transform: translateX(70%);
+  }
+}
+@keyframes mhs-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@keyframes mhs-icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes mhs-core {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes mhs-ring1 {
+  from {
+    transform: rotateX(70deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(360deg);
+  }
+}
+@keyframes mhs-ring2 {
+  from {
+    transform: rotateY(70deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateY(70deg) rotateZ(-360deg);
+  }
+}
+@keyframes mhs-ring3 {
+  from {
+    transform: rotateX(45deg) rotateY(45deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(45deg) rotateY(45deg) rotateZ(360deg);
+  }
+}
+@keyframes mhs-inner-spin {
+  from {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-360deg) rotateY(-360deg);
+  }
+}
+@keyframes mhs-orbit {
+  from {
+    transform: rotate(0deg) translateX(calc(var(--size) * 0.72)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(calc(var(--size) * 0.72)) rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mhs-cube,
+  .mhs-cube-shadow,
+  .mhs-face::after,
+  .mhs-face .icon,
+  .mhs-core-glow,
+  .mhs-core-ring,
+  .mhs-inner,
+  .mhs-cube-dot,
+  .mhs-face .circuit .pulse {
+    animation: none !important;
+  }
+}
+@media (max-width: 640px) {
+  .mhs-cube-root {
+    --size: 56px;
+  }
+  .mhs-cube-root.top-right {
+    --size: 46px;
+  }
+  .mhs-cube-root.bottom-right {
+    right: 10px;
+    bottom: 10px;
+  }
+}
+
+/* ---------- Flask port: states that React toggled with conditional classes ---------- */
+#fx-button { display:flex; align-items:center; gap:.5rem; border-radius:.5rem; border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.05); color:#cbd5e1; padding:.375rem .75rem; font-size:.875rem; font-weight:500; transition:.15s; cursor:pointer; }
+#fx-button:hover { background:rgba(255,255,255,.1); }
+#fx-button.fx-on { border-color:rgba(34,211,238,.4); background:rgba(34,211,238,.1); color:#a5f3fc; }
+#fx-dot { width:.5rem; height:.5rem; border-radius:9999px; background:#64748b; }
+#fx-dot.fx-dot-on { background:#22d3ee; box-shadow:0 0 8px #22d3ee; }
+[hidden] { display:none !important; }
+
+/* ------------------------------------------------------------------
+ * Brand + locked cube faces (added 2026-12-09)
+ * ------------------------------------------------------------------ */
+.mhs-badge-logo { object-fit: cover; background: #fff; display: block; }
+.mhs-badge-logo.is-round { border-radius: 9999px; }
+.mhs-face.is-locked .icon { opacity: .7; }
+.mhs-face .lock {
+  position: absolute; top: 6px; right: 7px;
+  font-size: calc(var(--size) * 0.16);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+  line-height: 1;
+}
+
+@media (max-width: 767px) {
+  #fx-button .fx-text { display: none; }
+  #fx-button { padding: .45rem .55rem; }
+  #fx-button #fx-dot { margin: 0; }
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!--
+  MHS first-login setup
+  Author : Newton Paul
+  Project: Mengo Hub School (MHS)
+  Created: 2026-12-05
+  Purpose: Three short steps after a temporary password is used:
+           1. acceptable-use terms (optional),
+           2. personal details (optional),
+           3. a new strong password (required).
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Newton Paul">
+    <title>Set up your account | Mengo Hub School</title>
+    <link rel="icon" href="/images/brand/mengo-badge.ico" sizes="any"><link rel="icon" type="image/png" href="/images/brand/badge-192.png"><link rel="apple-touch-icon" href="/images/brand/badge-180.png">
+    <link rel="stylesheet" href="/css/mhs-ui.css">
+</head>
+<body class="mhs-body">
+<main class="mhs-auth">
+    <div class="mhs-auth-card" style="width:min(560px,100%)">
+        <span class="mhs-badge">Step <span id="stepNumber">1</span> of 3</span>
+        <h1 style="margin-top:.6rem">Set up your account</h1>
+        <p class="sub" id="whoami">Checking your session...</p>
+
+        <div id="alert" class="mhs-alert" role="status" aria-live="polite"></div>
+
+        <!-- Step 1: terms -->
+        <section id="step-terms">
+            <p class="mhs-hint" style="font-size:.9rem;line-height:1.7">
+                Read this once. This portal is for school work only. Keep your password private,
+                treat other people's data with respect, and report anything that looks wrong to a
+                teacher or the administrator. The full text is on the terms page, and it is never
+                shown on your dashboard again after this.
+            </p>
+            <label style="display:flex;gap:.5rem;align-items:flex-start;margin:1rem 0">
+                <input type="checkbox" id="acceptTerms" style="margin-top:.35rem">
+                <span class="mhs-hint">I have read and accept the acceptable-use terms.</span>
+            </label>
+            <div style="display:flex;gap:.6rem">
+                <button class="mhs-btn mhs-btn-primary" id="termsNext">I accept, continue</button>
+            </div>
+        </section>
+
+        <!-- Step 2: details -->
+        <section id="step-profile" style="display:none">
+            <p class="mhs-hint">These details are optional and only used to personalise your dashboard.</p>
+            <div class="mhs-field">
+                <label for="dob">Date of birth</label>
+                <input type="date" id="dob">
+            </div>
+            <div class="mhs-field">
+                <label for="ambitions">Ambitions</label>
+                <input type="text" id="ambitions" placeholder="What would you like to become?">
+            </div>
+            <div class="mhs-field">
+                <label for="hobbies">Hobbies</label>
+                <input type="text" id="hobbies" placeholder="What do you enjoy outside class?">
+            </div>
+            <div style="display:flex;gap:.6rem">
+                <button class="mhs-btn mhs-btn-primary" id="profileNext">Save and continue</button>
+                <button class="mhs-btn mhs-btn-ghost" id="profileSkip">Skip</button>
+            </div>
+        </section>
+
+        <!-- Step 3: password -->
+        <section id="step-password" style="display:none">
+            <p class="mhs-hint">
+                Use at least 10 characters with upper and lower case letters, a number and a symbol.
+                Click a suggestion to use it, or type your own.
+            </p>
+            <div class="mhs-field">
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" autocomplete="new-password">
+            </div>
+            <div class="mhs-field">
+                <label for="confirmPassword">Repeat new password</label>
+                <input type="password" id="confirmPassword" autocomplete="new-password">
+            </div>
+            <div class="mhs-roles" id="suggestions" style="margin-bottom:1rem"></div>
+            <div style="display:flex;gap:.6rem">
+                <button class="mhs-btn mhs-btn-primary" id="passwordNext">Save password</button>
+            </div>
+        </section>
+
+        <!-- Done -->
+        <section id="step-done" style="display:none">
+            <p class="mhs-hint">Your account is ready. Opening your dashboard now.</p>
+            <a class="mhs-btn mhs-btn-primary" href="/dashboard">Go to my dashboard</a>
+        </section>
+
+        <p class="mhs-hint" style="margin-top:1.4rem">
+            <a href="#" id="logoutLink">Sign out</a>
+        </p>
+    </div>
+</main>
+
+<footer class="mhs-footer" style="margin-top:0">
+    <div class="mhs-wrap mhs-footer-inner">
+        <div>Mengo Hub School</div>
+        <div>Made by <strong>Newton Paul</strong></div>
+    </div>
+</footer>
+
+<script src="/js/mhs-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var alertBox = document.getElementById('alert');
+  var stepNumber = document.getElementById('stepNumber');
+  var steps = ['step-terms', 'step-profile', 'step-password', 'step-done'];
+
+  function show(message, type) {
+    alertBox.textContent = message;
+    alertBox.className = 'mhs-alert show ' + (type || 'info');
+  }
+
+  function goTo(step) {
+    steps.forEach(function (id) {
+      document.getElementById(id).style.display = id === step ? 'block' : 'none';
+    });
+    var index = steps.indexOf(step) + 1;
+    stepNumber.textContent = Math.min(index, 3);
+  }
+
+  async function boot() {
+    var user = await MHS.requireSession('/login');
+    if (!user) return;
+
+    document.getElementById('whoami').textContent =
+      user.fullname + ' (' + user.role_title + ')';
+
+    if (!user.must_reset_password) {
+      show('Your password is already set. Taking you to the dashboard...', 'success');
+      window.location.href = '/dashboard';
+      return;
+    }
+
+    try {
+      var state = await MHS.api('/api/auth/onboarding');
+      (state.suggestions || []).forEach(function (password) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'mhs-chip';
+        chip.textContent = password;
+        chip.addEventListener('click', function () {
+          document.getElementById('newPassword').value = password;
+          document.getElementById('confirmPassword').value = password;
+        });
+        document.getElementById('suggestions').appendChild(chip);
+      });
+      if (state.terms_accepted) goTo('step-profile');
+    } catch (error) {
+      show(error.message || 'Could not load your setup steps.', 'error');
+    }
+  }
+
+  document.getElementById('termsNext').addEventListener('click', async function () {
+    if (!document.getElementById('acceptTerms').checked) {
+      show('Tick the box to accept the terms, then continue.', 'error');
+      return;
+    }
+    try {
+      await MHS.api('/api/auth/onboarding/terms', {
+        method: 'POST',
+        body: { accepted: true }
+      });
+      goTo('step-profile');
+    } catch (error) { show(error.message, 'error'); }
+  });
+
+  document.getElementById('profileNext').addEventListener('click', async function () {
+    try {
+      await MHS.api('/api/auth/onboarding/profile', {
+        method: 'POST',
+        body: {
+          date_of_birth: document.getElementById('dob').value || null,
+          ambitions: document.getElementById('ambitions').value || null,
+          hobbies: document.getElementById('hobbies').value || null
+        }
+      });
+      goTo('step-password');
+    } catch (error) { show(error.message, 'error'); }
+  });
+
+  document.getElementById('profileSkip').addEventListener('click', function () {
+    goTo('step-password');
+  });
+
+  document.getElementById('passwordNext').addEventListener('click', async function () {
+    var first = document.getElementById('newPassword').value;
+    var second = document.getElementById('confirmPassword').value;
+    if (first !== second) { show('The two passwords do not match.', 'error'); return; }
+    if (!first) { show('Enter a new password.', 'error'); return; }
+
+    try {
+      await MHS.api('/api/auth/onboarding/password', {
+        method: 'POST',
+        body: { new_password: first }
+      });
+      var user = MHS.currentUser() || {};
+      user.must_reset_password = false;
+      sessionStorage.setItem('mhs_user', JSON.stringify(user));
+      await MHS.api('/api/auth/onboarding/complete', { method: 'POST' });
+      goTo('step-done');
+      setTimeout(function () { window.location.href = '/dashboard'; }, 1200);
+    } catch (error) { show(error.message, 'error'); }
+  });
+
+  document.getElementById('logoutLink').addEventListener('click', function (event) {
+    event.preventDefault();
+    MHS.logout();
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

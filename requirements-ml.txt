@@ -1,0 +1,14 @@
+# Optional machine-learning extras for MHS
+# Author: Newton Paul
+#
+# Only install these on a machine that actually runs the offline AI or the
+# analytics notebooks. They are large (several hundred MB) and are NOT needed
+# to serve the website, which is why they live in a separate file.
+#
+#   pip install -r requirements-ml.txt
+
+llama-cpp-python>=0.2.60   # offline GGUF inference
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
