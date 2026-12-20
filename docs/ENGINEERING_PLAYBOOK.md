@@ -12,7 +12,8 @@ MHS is a Flask application backed by PostgreSQL. Redis is an optional shared cac
 | Browser pages and assets | `public/` |
 | Jinja templates | `templates/` |
 | Curriculum and authored content | `data/` |
-| SQL migrations | `migrations/` |
+| Base PostgreSQL schema | `schema.sql` |
+| Incremental SQL migrations | `migrations/` |
 | Operational scripts | `scripts/` |
 | Regression tests | `tests/` |
 
@@ -23,14 +24,16 @@ The package layout matters: entry points import `mhs`, so application modules mu
 1. Create and activate a Python virtual environment.
 2. Install `requirements.txt`.
 3. Copy `.env.example` to `.env` and set a unique `SECRET_KEY`, an administrator password, and a PostgreSQL URL.
-4. Start PostgreSQL. Redis may be disabled for a single-machine development setup.
-5. Run `python -m compileall -q mhs tests`.
-6. Run `python -m pytest tests -q`.
-7. For local HTTPS, use the repository's certificate-generation script. Keep generated certificate and key files local; do not commit them.
+4. Create an empty database and apply the base schema once with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f schema.sql`.
+5. Start the application. The app factory applies incremental migrations from `migrations/` and bootstraps the configured administrator.
+6. Redis may be disabled for a single-machine development setup.
+7. Run `python -m compileall -q mhs tests`.
+8. Run `python -m pytest tests -q`.
+9. For local HTTPS, use the repository's certificate-generation script. Keep generated certificate and key files local; do not commit them.
 
 ## CI
 
-GitHub Actions runs on pushes, pull requests, manual dispatch, and once daily at approximately 08:00 Kampala time. It provisions a disposable PostgreSQL 16 service, installs the pinned-by-requirements runtime dependencies, compiles the application, and runs the production regression suite.
+GitHub Actions runs on pushes, pull requests, manual dispatch, and once daily at approximately 08:00 Kampala time. It provisions a disposable PostgreSQL 16 service, installs the runtime dependencies, loads `schema.sql` as the base schema, compiles the application, and runs the production regression suite. The app factory then applies incremental migrations in order.
 
 CI credentials are synthetic, short-lived job environment values. They are not production credentials and must never be reused.
 

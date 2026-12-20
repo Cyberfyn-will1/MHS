@@ -63,6 +63,20 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
+      # schema.sql is the base schema; migrations/ contains incremental
+      # upgrades and assumes those core tables already exist.
+      - name: Bootstrap disposable CI database
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg2
+
+          with psycopg2.connect(os.environ["DATABASE_URL"]) as conn:
+              with conn.cursor() as cursor:
+                  with open("schema.sql", encoding="utf-8") as schema:
+                      cursor.execute(schema.read())
+          PY
+
       - name: Compile application and tests
         run: python -m compileall -q mhs tests
 
