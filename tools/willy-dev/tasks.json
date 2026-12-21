@@ -1,0 +1,68 @@
+{
+  "tasks": [
+    {
+      "id": "mhs-summary-001",
+      "title": "Improve the learner summaries and revision experience",
+      "description": "Improve the existing MHS topic-summary experience for S1-S6 learners. Use only the supplied curriculum fields and existing verified topic data; do not invent syllabus facts, definitions, worked answers, or citations. Make summaries easier to understand and revise: add a clear learning goal, a plain-language explanation structure, key ideas, a misconception/exam-pitfall callout, a short active-recall check with answers revealed on demand, and accessible responsive UI. Reuse existing topic fields (title, class, summary/principle, keyPoints, rule, steps, challenge, pitfall, competency) and keep the existing server-side quiz answer secrecy intact. Add focused regression tests for payload/UI-safe behavior where practical. Do not change authentication, authorization, database schema, or quiz marking. Keep the interface clean, fast on low-end phones, keyboard accessible, and compatible with dark mode.",
+      "context_files": [
+        "mhs/services/curriculum.py",
+        "public/js/study.js",
+        "public/study.html",
+        "tests/test_production.py"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-curriculum-audit-001",
+      "title": "Audit S1-S6 curriculum coverage",
+      "description": "Create a reproducible curriculum coverage audit for MHS across Senior 1 through Senior 6. Inspect the actual curriculum builder, current topic bank structure through the builder and service, and existing curriculum documentation. Produce an evidence-based subject-by-level-by-topic coverage matrix and a machine-readable gap report. Separate confirmed syllabus coverage from missing, unverified, duplicated, or weakly supported topics. Do not claim the syllabus is complete and do not invent NCDC learning outcomes. Record authoritative source/version fields and clear follow-up requirements. Add tests for the audit's counting and gap classification.",
+      "context_files": [
+        "docs/CURRICULUM.md",
+        "docs/PROJECT_INVENTORY.md",
+        "scripts/build_curriculum.mjs",
+        "mhs/services/curriculum.py",
+        "tests/test_production.py"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-learning-resources-001",
+      "title": "Add categorized explainer-video resources",
+      "description": "Implement a safe, categorized educational-video resource feature for the study studio. Use the existing empty data/learning-resources/catalog.json as the catalog source. Design and validate records with subject, S1-S6 level, topic, provider, exact public video URL, language, resource type, short learning-purpose description, source/review date, and reviewer status. Expose resources through a read-only authenticated API and a clean learner UI filtered by subject/class/topic. Only display records marked verified; never invent URLs or claim a video is relevant without evidence. Do not download, copy, or rehost copyrighted videos/transcripts. Add tests for schema validation, filtering, unsafe URL rejection, and empty-catalog behavior. Do not change login or permissions.",
+      "context_files": [
+        "data/learning-resources/catalog.json",
+        "mhs/api/study_api.py",
+        "mhs/services/curriculum.py",
+        "public/js/study.js",
+        "tests/test_production.py"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-module-audit-001",
+      "title": "Verify every MHS module and user journey",
+      "description": "Audit all current MHS modules against actual Flask route registration, API handlers, templates/static pages, database schema/migrations, roles, and tests. Update docs/PROJECT_INVENTORY.md with a module-by-module evidence matrix: implemented, partial, missing, broken, tested, and exact evidence. Identify role-specific journeys for student, teacher, headteacher/admin, and any guardian roles actually present. Do not mark features complete based only on documentation or names. Do not change security-sensitive auth/roles files. Add a prioritized, dependency-aware implementation backlog with small testable tasks.",
+      "context_files": [
+        "docs/PROJECT_INVENTORY.md",
+        "docs/ENGINEERING_PLAYBOOK.md",
+        "mhs/web.py",
+        "mhs/api/dashboard_api.py",
+        "tests/test_production.py"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-progress-001",
+      "title": "Improve learner progress and revision guidance",
+      "description": "Improve the existing learner progress experience using only real quiz/performance records already stored by MHS. Provide clear trends, subject/topic weaknesses where data supports them, actionable revision recommendations, and transparent empty states. Do not fabricate performance or infer ability from insufficient data. Respect each student's own data access and existing authorization. Add regression tests and keep database changes additive only if truly necessary; prefer the existing schema. Do not change authentication or role definitions.",
+      "context_files": [
+        "mhs/api/study_api.py",
+        "mhs/services/curriculum.py",
+        "public/js/study.js",
+        "public/study.html",
+        "tests/test_production.py"
+      ],
+      "status": "queued"
+    }
+  ]
+}
