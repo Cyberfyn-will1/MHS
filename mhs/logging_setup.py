@@ -12,6 +12,7 @@ Purpose: One configured logger for the whole application. Logs are written to
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from logging.handlers import RotatingFileHandler
 
@@ -36,7 +37,11 @@ def setup_logging(level: str = "INFO") -> logging.Logger:
     if _CONFIGURED:
         return logger
 
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    # Vercel's deployment bundle is read-only. Its runtime logs are collected
+    # from stderr, so do not try to create or rotate files in the source tree.
+    if not os.getenv("VERCEL"):
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+
     logger.setLevel(getattr(logging, level.upper(), logging.INFO))
     logger.propagate = False
 
@@ -46,12 +51,13 @@ def setup_logging(level: str = "INFO") -> logging.Logger:
     )
     request_filter = RequestIdFilter()
 
-    file_handler = RotatingFileHandler(
-        LOG_DIR / "mhs.log", maxBytes=10 * 1024 * 1024, backupCount=10, encoding="utf-8"
-    )
-    file_handler.setFormatter(fmt)
-    file_handler.addFilter(request_filter)
-    logger.addHandler(file_handler)
+    if not os.getenv("VERCEL"):
+        file_handler = RotatingFileHandler(
+            LOG_DIR / "mhs.log", maxBytes=10 * 1024 * 1024, backupCount=10, encoding="utf-8"
+        )
+        file_handler.setFormatter(fmt)
+        file_handler.addFilter(request_filter)
+        logger.addHandler(file_handler)
 
     stream_handler = logging.StreamHandler(sys.stderr)
     stream_handler.setFormatter(fmt)
