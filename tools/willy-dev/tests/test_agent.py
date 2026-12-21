@@ -1,0 +1,31 @@
+import importlib.util
+from pathlib import Path
+import pytest
+
+MODULE_PATH = Path(__file__).parents[1] / "willy_dev.py"
+spec = importlib.util.spec_from_file_location("willy_dev", MODULE_PATH)
+agent = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(agent)
+
+
+@pytest.mark.parametrize("path", [
+    "../outside.py", "/etc/passwd", "mhs/../../outside.py", "mhs/.env",
+    "mhs/private.key", ".github/workflows/ci.yml", "data/students.csv",
+    "mhs/logs/server.log",
+])
+def test_rejects_unsafe_paths(path):
+    with pytest.raises(agent.AgentError):
+        agent.allowed_path(path)
+
+
+@pytest.mark.parametrize("path", [
+    "mhs/config.py", "tests/test_config.py", "public/dashboard.js",
+    "templates/dashboard.html", "docs/guide.md",
+])
+def test_accepts_allowlisted_paths(path):
+    assert agent.allowed_path(path) == path
+
+
+def test_empty_queue_is_a_noop():
+    assert agent.load_task() is None
