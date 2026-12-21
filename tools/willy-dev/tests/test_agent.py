@@ -21,7 +21,7 @@ def test_rejects_unsafe_paths(path):
 
 @pytest.mark.parametrize("path", [
     "mhs/web.py", "tests/test_config.py", "public/dashboard.js",
-    "templates/dashboard.html", "docs/guide.md",
+    "templates/dashboard.html", "docs/guide.md", "data/learning-resources/catalog.json",
 ])
 def test_accepts_allowlisted_paths(path):
     assert agent.allowed_path(path) == path
