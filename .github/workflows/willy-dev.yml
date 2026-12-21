@@ -1,6 +1,7 @@
 name: Willy Dev
 
 on:
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: "0 5 * * *" # 08:00 Africa/Kampala
@@ -15,7 +16,6 @@ concurrency:
 
 jobs:
   agent:
-    if: vars.WILLY_DEV_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -61,7 +61,12 @@ jobs:
           python-version: "3.12"
       - name: Install requirements
         run: python -m pip install -r requirements.txt
+      - name: Compile Willy Dev and run policy tests
+        run: |
+          python -m compileall -q tools/willy-dev
+          python -m pytest tools/willy-dev/tests -q
       - name: Bootstrap disposable database
+        if: github.event_name != 'pull_request' && vars.WILLY_DEV_ENABLED == 'true'
         run: |
           python - <<'PY'
           import os
@@ -72,4 +77,5 @@ jobs:
                       cursor.execute(schema.read())
           PY
       - name: Run one bounded task
+        if: github.event_name != 'pull_request' && vars.WILLY_DEV_ENABLED == 'true'
         run: python tools/willy-dev/willy_dev.py

@@ -180,7 +180,7 @@ def run_tests() -> None:
         command([sys.executable, "-m", "compileall", "-q", "mhs", "tests"])
     else:
         command([sys.executable, "-m", "compileall", "-q", "tests"])
-    command([sys.executable, "-m", "pytest", "tests", "-q"])
+    command([sys.executable, "-m", "pytest", "tests", "tools/willy-dev/tests", "-q"])
 
 
 def github_post(path: str, payload: dict[str, Any]) -> dict[str, Any]:
