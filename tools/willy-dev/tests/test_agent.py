@@ -11,7 +11,7 @@ spec.loader.exec_module(agent)
 
 @pytest.mark.parametrize("path", [
     "../outside.py", "/etc/passwd", "mhs/../../outside.py", "mhs/.env",
-    "mhs/private.key", ".github/workflows/ci.yml", "data/students.csv",
+    "mhs/private.key", "mhs/auth.py", ".github/workflows/ci.yml", "data/students.csv",
     "mhs/logs/server.log",
 ])
 def test_rejects_unsafe_paths(path):

@@ -72,11 +72,25 @@ def load_task() -> dict[str, Any] | None:
     return None
 
 
+def safe_target(rel: str) -> Path:
+    target = ROOT / rel
+    current = ROOT
+    for part in Path(rel).parts:
+        current = current / part
+        if current.is_symlink():
+            raise AgentError(f"Symlink paths are not allowed: {rel}")
+    try:
+        target.resolve(strict=False).relative_to(ROOT.resolve())
+    except ValueError as exc:
+        raise AgentError(f"Path escapes the repository: {rel}") from exc
+    return target
+
+
 def read_context(paths: list[str]) -> dict[str, str]:
     result: dict[str, str] = {}
     total = 0
     for rel in paths:
-        target = ROOT / rel
+        target = safe_target(rel)
         if not target.is_file():
             raise AgentError(f"Context file does not exist: {rel}")
         if target.stat().st_size > MAX_FILE_BYTES:
@@ -170,7 +184,7 @@ def validate_and_write(changes: list[dict[str, Any]], allowed_files: list[str]) 
         total += len(encoded)
         if total > MAX_TOTAL_CHANGE_BYTES:
             raise AgentError("Generated changes exceed total size limit.")
-        (ROOT / rel).write_bytes(encoded)
+        safe_target(rel).write_bytes(encoded)
         changed.append(rel)
     return changed
 
