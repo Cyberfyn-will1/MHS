@@ -19,6 +19,7 @@ Everything the app does at runtime starts here, which makes it easy to follow.
 from __future__ import annotations
 
 import gzip
+import os
 import time
 import uuid
 
@@ -98,7 +99,8 @@ def create_app() -> Flask:
     cfg = get_config()
     setup_logging()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    if not os.getenv("VERCEL"):
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     app = Flask(
         __name__,
