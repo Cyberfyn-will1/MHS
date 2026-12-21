@@ -228,3 +228,10 @@ docs/ROLE_LOGINS.md
 .env.local
 data/tmp/
 *.pyc
+
+# Local TLS material and generated runtime logs
+certs/*.key
+certs/*.crt
+logs/*.out
+logs/*.log
+logs/*.pid

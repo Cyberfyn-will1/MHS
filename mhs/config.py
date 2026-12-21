@@ -65,11 +65,10 @@ class Config:
     # throw-away key.
     SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
 
-    # -- Database --------------------------------------------------------
-    DATABASE_URL = os.getenv(
-        "DATABASE_URL",
-        "postgresql://postgres:##0000@127.0.0.1:5432/mengo_hub",
-    ).strip()
+    # -- Database (required) --------------------------------------------
+    # Never provide a built-in database username/password. Every environment
+    # must supply its own connection string through a protected setting.
+    DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
     DB_POOL_MIN = env_int("DB_POOL_MIN", 2)
     DB_POOL_MAX = env_int("DB_POOL_MAX", 30)
     DB_POOL_WAIT_SECONDS = env_int("DB_POOL_WAIT_SECONDS", 5)
@@ -98,16 +97,14 @@ class Config:
     # -- Login protection ------------------------------------------------
     LOGIN_MAX_ATTEMPTS = env_int("LOGIN_MAX_ATTEMPTS", 5)
     LOCKOUT_MINUTES = env_int("LOCKOUT_MINUTES", 15)
-    LOGIN_RATE_LIMIT = env_int("LOGIN_RATE_LIMIT", 10)      # per window per IP
-    LOGIN_RATE_WINDOW = env_int("LOGIN_RATE_WINDOW", 300)   # seconds
-    API_RATE_LIMIT = env_int("API_RATE_LIMIT", 600)         # per minute, signed in
-    # Anonymous visitors are counted per address. A whole school can share one
-    # public address behind NAT, so this ceiling is deliberately higher.
+    LOGIN_RATE_LIMIT = env_int("LOGIN_RATE_LIMIT", 10)
+    LOGIN_RATE_WINDOW = env_int("LOGIN_RATE_WINDOW", 300)
+    API_RATE_LIMIT = env_int("API_RATE_LIMIT", 600)
+    # A whole school can share one public address behind NAT.
     API_ANON_RATE_LIMIT = env_int("API_ANON_RATE_LIMIT", 3000)
 
     # -- Cache / Redis ---------------------------------------------------
-    # Redis is optional: without it the app uses an in-process cache. This
-    # keeps a single laptop runnable while letting production scale out.
+    # Redis is optional: without it the app uses an in-process cache.
     REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0").strip()
     REDIS_ENABLED = env_bool("REDIS_ENABLED", True)
     REDIS_REQUIRED = env_bool("REDIS_REQUIRED", False)
@@ -137,6 +134,10 @@ class Config:
             problems.append("SECRET_KEY is missing. Add a long random value to .env")
         elif len(cls.SECRET_KEY) < 32:
             problems.append("SECRET_KEY must be at least 32 characters")
+        if not cls.DATABASE_URL:
+            problems.append(
+                "DATABASE_URL is missing. Set it to the PostgreSQL connection URL in .env"
+            )
         if not cls.ADMIN_PASSWORD:
             problems.append("ADMIN_PASSWORD is missing. Add it to .env")
         if problems:
