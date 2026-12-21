@@ -20,7 +20,7 @@ def test_rejects_unsafe_paths(path):
 
 
 @pytest.mark.parametrize("path", [
-    "mhs/config.py", "tests/test_config.py", "public/dashboard.js",
+    "mhs/web.py", "tests/test_config.py", "public/dashboard.js",
     "templates/dashboard.html", "docs/guide.md",
 ])
 def test_accepts_allowlisted_paths(path):
