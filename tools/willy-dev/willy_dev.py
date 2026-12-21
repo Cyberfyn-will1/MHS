@@ -9,6 +9,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ MAX_TOTAL_CHANGE_BYTES = 100_000
 ALLOWED_PREFIXES = ("mhs/", "tests/", "public/", "templates/", "docs/", "scripts/")
 DENIED_PARTS = {".env", ".git", ".github", "__pycache__", "certs", "logs", "secrets", "credentials", "node_modules", ".venv"}
 DENIED_SUFFIXES = (".key", ".pem", ".crt", ".p12", ".pfx", ".db", ".sqlite", ".log", ".out", ".dump", ".sql.gz")
+DENIED_FILES = {"mhs/auth.py", "mhs/security.py", "mhs/roles.py", "mhs/config.py", "mhs/api/auth.py"}
 
 
 class AgentError(RuntimeError):
@@ -41,7 +43,7 @@ def allowed_path(raw: str) -> str:
         raise AgentError("Path traversal rejected.")
     if not normalized.startswith(ALLOWED_PREFIXES):
         raise AgentError(f"Path is outside the allowlist: {normalized}")
-    if any(part.lower() in DENIED_PARTS for part in path.parts) or normalized.lower().endswith(DENIED_SUFFIXES):
+    if normalized in DENIED_FILES or any(part.lower() in DENIED_PARTS for part in path.parts) or normalized.lower().endswith(DENIED_SUFFIXES):
         raise AgentError(f"Sensitive path rejected: {normalized}")
     if normalized == "tools/willy-dev/tasks.json":
         raise AgentError("The controller owns the task queue.")
@@ -93,8 +95,10 @@ def provider_request(task: dict[str, Any], context: dict[str, str]) -> tuple[dic
     model = os.getenv("FREELLMAPI_MODEL", "auto").strip() or "auto"
     if not base or not key:
         raise AgentError("FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY are required.")
-    if not base.startswith("https://") and not base.startswith(("http://127.0.0.1", "http://localhost")):
-        raise AgentError("Provider URL must use HTTPS except for loopback development.")
+    parsed = urlsplit(base)
+    loopback = parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and loopback):
+        raise AgentError("Provider URL must use HTTPS except for exact loopback hosts.")
 
     system = (
         "You are only the code-generation component of Willy Dev. Return one JSON object with "
