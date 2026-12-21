@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import pytest
 
@@ -27,5 +28,8 @@ def test_accepts_allowlisted_paths(path):
     assert agent.allowed_path(path) == path
 
 
-def test_empty_queue_is_a_noop():
+def test_empty_queue_is_a_noop(tmp_path, monkeypatch):
+    queue = tmp_path / "tasks.json"
+    queue.write_text(json.dumps({"tasks": []}), encoding="utf-8")
+    monkeypatch.setattr(agent, "QUEUE", queue)
     assert agent.load_task() is None
