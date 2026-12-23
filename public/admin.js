@@ -126,22 +126,58 @@ function denyRestrictedView(contentArea, viewName) {
 //});
 
 function setupMenuHandlers() {
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.addEventListener('click', (e) => {
-            const view = e.currentTarget.dataset.view;
+    const menu = document.querySelector('.menu');
+    if (menu && !menu.dataset.bound) {
+        menu.dataset.bound = 'true';
+        menu.addEventListener('click', (event) => {
+            const item = event.target.closest('[data-view]');
+            if (!item) return;
+            const view = item.dataset.view;
+            if (view === 'more') {
+                const panel = document.getElementById('admin-more-menu');
+                const expanded = item.getAttribute('aria-expanded') === 'true';
+                item.setAttribute('aria-expanded', String(!expanded));
+                panel.hidden = expanded;
+                return;
+            }
             switchView(view);
+            const more = document.getElementById('admin-more-menu');
+            const toggle = document.querySelector('[data-view="more"]');
+            if (more && more.contains(item)) {
+                more.hidden = true;
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
         });
+    }
+    document.querySelector('[data-settings-toggle]')?.addEventListener('click', () => {
+        const button = document.querySelector('[data-settings-toggle]');
+        const panel = document.getElementById('admin-settings-menu');
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        panel.hidden = expanded;
+    });
+    document.querySelectorAll('[data-admin-theme]').forEach(button => {
+        button.addEventListener('click', () => {
+            document.documentElement.dataset.adminTheme = button.dataset.adminTheme;
+            localStorage.setItem('mhs-admin-theme', button.dataset.adminTheme);
+        });
+    });
+    document.querySelector('[data-about-toggle]')?.addEventListener('click', () => {
+        const about = document.getElementById('about-mss');
+        about.hidden = !about.hidden;
+        if (!about.hidden) about.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     });
 }
 
 function switchView(view) {
+    if (!view || view === 'more' || !document.querySelector(`[data-view="${view}"]`)) return;
     currentView = view;
     
     // Update active menu item
     document.querySelectorAll('.menu-item').forEach(item => {
         item.classList.remove('active');
     });
-    document.querySelector(`[data-view="${view}"]`).classList.add('active');
+    document.querySelector(`[data-view="${view}"]`)?.classList.add('active');
     
     // Load view content
     loadView(view);
@@ -517,57 +553,38 @@ async function validateCertificate() {
 
 async function loadOverview() {
     const contentArea = document.getElementById('content-area');
-    
+    contentArea.innerHTML = '<div class="overview-grid" id="overviewStats"><p>Loading overview…</p></div>';
     try {
-        // Get users count
-        const usersResponse = await adminFetch('/api/admin/users');
-        const usersData = await usersResponse.json();
-        
-        // Get payments count
-        const paymentsResponse = await adminFetch('/api/admin/payments');
-        const paymentsData = await paymentsResponse.json();
-        
-        // Get logs count
-        const logsResponse = await adminFetch('/api/logs');
-        const logsData = await logsResponse.json();
-        
-        const totalUsers = usersData.users ? usersData.users.length : 0;
-        const totalPayments = paymentsData.payments ? paymentsData.payments.length : 0;
-        const totalLogs = logsData.logs ? logsData.logs.length : 0;
-        
-        const paidUsers = usersData.users ? usersData.users.filter(u => u.payment_status === 'paid').length : 0;
-        
+        const response = await adminFetch('/api/admin/reports');
+        if (!response.ok) throw new Error('Overview request failed');
+        const data = await response.json();
+        if (!data.success || !data.report) throw new Error('Overview data unavailable');
+        const stats = data.report;
+        const cards = [
+            ['Students', stats.student_count ?? 0],
+            ['Teachers', stats.teacher_count ?? 0],
+            ['Administrators', stats.admin_count ?? 0],
+            ['Active sessions', stats.active_sessions ?? 0]
+        ];
         contentArea.innerHTML = `
-            <div class="overview-grid">
-                <div class="stat-card">
-                    <h3>Total Users</h3>
-                    <div class="stat-number">${totalUsers}</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Paid Users</h3>
-                    <div class="stat-number">${paidUsers}</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Total Payments</h3>
-                    <div class="stat-number">${totalPayments}</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Activity Logs</h3>
-                    <div class="stat-number">${totalLogs}</div>
-                </div>
+            <section class="admin-page-intro">
+                <div><h2>Overview</h2><p>A concise view of the system's current activity.</p></div>
+                <span class="status-pill">System overview</span>
+            </section>
+            <div class="overview-grid compact-overview">
+                ${cards.map(([label, value]) => `<article class="stat-card"><h3>${esc(label)}</h3><div class="stat-number">${esc(value)}</div></article>`).join('')}
             </div>
-            <div class="quick-actions">
-                <h3>Quick Actions</h3>
-                ${getCurrentAdminInfo().isSuperAdmin ? `<button class="btn btn-primary" onclick="switchView('users')">Manage Users</button>` : ''}
-                <button class="btn btn-primary" onclick="switchView('payments')">View Payments</button>
-                <button class="btn btn-primary" onclick="switchView('logs')">View Logs</button>
-            </div>
-        `;
+            <section class="admin-quick-actions">
+                <h3>Quick access</h3>
+                <button class="btn btn-primary" onclick="switchView('users')">Review accounts</button>
+                <button class="btn btn-secondary" onclick="switchView('feedback')">Review feedback</button>
+                <button class="btn btn-secondary" onclick="switchView('system-health')">System health</button>
+            </section>`;
     } catch (error) {
-        contentArea.innerHTML = '<p class="error">Failed to load overview data</p>';
+        contentArea.innerHTML = '<p class="error">Could not load the system overview. Use Refresh to try again.</p>';
+        console.error('[Admin] overview failed:', error);
     }
 }
-
 
 async function loadDashboardStats() {
     const res = await fetch('/api/admin/reports', {
@@ -602,102 +619,118 @@ async function loadDashboardStats() {
 async function loadUsers() {
     const contentArea = document.getElementById('content-area');
     contentArea.innerHTML = `
-        <h2>User Accounts</h2>
-        <p>This section is for admin review only. Inspect all students, teachers, and admin users carefully before granting access.</p>
-        <div id="userCounts" class="overview-grid"></div>
-        <div id="userTables"></div>
-    `;
-
+        <section class="admin-page-intro">
+            <div><h2>User Accounts</h2><p>Search and review accounts. Lists show eight records at a time.</p></div>
+            <button class="btn btn-primary" onclick="switchView('add-account')">Add account</button>
+        </section>
+        <div id="userCounts" class="overview-grid compact-overview"></div>
+        <div class="user-toolbar">
+            <label class="user-search-label">Search accounts
+                <input type="search" id="userSearch" placeholder="Name, username, ID or email">
+            </label>
+            <label>Account type
+                <select id="userTypeFilter"><option value="all">All types</option><option value="student">Students</option><option value="teacher">Teachers</option><option value="admin">Admins</option></select>
+            </label>
+            <label>Account status
+                <select id="userStatusFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+            </label>
+        </div>
+        <div id="userTables" class="user-table-stack"><p>Loading accounts…</p></div>`;
     try {
         const [usersResponse, adminsResponse] = await Promise.all([
-            adminFetch('/api/admin/users'),
-            adminFetch('/api/admin/admins')
+            adminFetch('/api/admin/users?limit=2000'),
+            adminFetch('/api/admin/admins?limit=2000')
         ]);
-
+        if (!usersResponse.ok || !adminsResponse.ok) throw new Error('Account API request failed');
         const usersData = await usersResponse.json();
         const adminsData = await adminsResponse.json();
+        if (!usersData.success || !adminsData.success) throw new Error('Account data unavailable');
 
-        if (!usersData.success || !adminsData.success) {
-            contentArea.innerHTML = '<p class="error">Failed to load user accounts</p>';
-            return;
-        }
+        const normalUsers = (usersData.users || []).filter(user => !user.is_admin);
+        const grouped = {
+            student: normalUsers.filter(user => user.type === 'student'),
+            teacher: normalUsers.filter(user => user.type === 'teacher'),
+            admin: adminsData.admins || []
+        };
+        const sortName = (a, b) => String(a.fullName || a.username || '').localeCompare(String(b.fullName || b.username || ''), undefined, {sensitivity:'base'});
+        Object.values(grouped).forEach(rows => rows.sort(sortName));
+        const total = grouped.student.length + grouped.teacher.length + grouped.admin.length;
+        document.getElementById('userCounts').innerHTML = [
+            ['Students', grouped.student.length], ['Teachers', grouped.teacher.length],
+            ['Admins', grouped.admin.length], ['Total users', total]
+        ].map(([label, count]) => `<article class="stat-card"><h3>${esc(label)}</h3><div class="stat-number">${esc(count)}</div></article>`).join('');
 
-        const users = cleanRows(usersData.users);
-        const admins = cleanRows(adminsData.admins);
-        const students = users.filter(user => user.type === 'student');
-        const teachers = users.filter(user => user.type === 'teacher');
+        const stateMark = (value, label) => value
+            ? `<span class="boolean-mark yes" role="img" aria-label="${label}">✔</span>`
+            : `<span class="boolean-mark no" role="img" aria-label="Not ${label.toLowerCase()}">✕</span>`;
+        const renderRows = (rows, type) => {
+            if (!rows.length) return '<tr><td colspan="7" class="empty-cell">No accounts found.</td></tr>';
+            return rows.map(user => {
+                const search = [user.id,user.username,user.fullName,user.email,user.class,user.stream,user.subjects,user.role].join(' ').toLowerCase();
+                const admin = type === 'admin';
+                const paid = String(user.payment_status || '').toLowerCase() === 'paid';
+                return `<tr data-account-row data-search="${esc(search)}" data-active="${user.is_active === false ? 'inactive' : 'active'}" data-type="${type}">
+                    <td>${esc(user.id || '—')}</td><td><strong>${esc(user.username || '—')}</strong><small>${esc(user.email || '')}</small></td>
+                    <td>${esc(user.fullName || '—')}</td><td>${esc(user.class || user.subjects || '—')}${user.stream ? `<small>${esc(user.stream)}</small>` : ''}</td>
+                    <td>${esc(user.role || (type === 'student' ? 'Student' : type === 'teacher' ? 'Teacher' : 'Administrator'))}</td>
+                    <td>${stateMark(user.is_active !== false, 'Active')}</td>
+                    ${admin ? '' : `<td>${stateMark(paid, 'Paid')}</td>`}
+                </tr>`;
+            }).join('');
+        };
+        const renderGroup = (type, title, rows) => `
+            <section class="card user-list-card" data-user-group="${type}">
+                <div class="user-list-heading"><h3>${title} <span class="count-chip">${rows.length}</span></h3>
+                    <button type="button" class="text-button" data-show-all="${type}" aria-expanded="false">Show full list</button>
+                </div>
+                <div class="table-scroll"><table class="data-table compact-user-table">
+                    <thead><tr><th>ID</th><th>Account</th><th>Full name</th><th>Class / Subjects</th><th>Role</th><th>Active</th>${type === 'admin' ? '' : '<th>Paid</th>'}</tr></thead>
+                    <tbody>${renderRows(rows.slice(0,8), type)}</tbody>
+                </table></div>
+                <p class="list-count-note">Showing ${Math.min(rows.length,8)} of ${rows.length}</p>
+            </section>`;
+        document.getElementById('userTables').innerHTML =
+            renderGroup('student','Students',grouped.student) +
+            renderGroup('teacher','Teachers',grouped.teacher) +
+            renderGroup('admin','Administrators',grouped.admin);
 
-        students.sort((a, b) => (a.fullName || a.username).localeCompare(b.fullName || b.username));
-        teachers.sort((a, b) => (a.fullName || a.username).localeCompare(b.fullName || b.username));
-        admins.sort((a, b) => (a.fullName || a.username).localeCompare(b.fullName || b.username));
-
-        document.getElementById('userCounts').innerHTML = `
-            <div class="stat-card"><h3>Students</h3><div class="stat-number">${students.length}</div></div>
-            <div class="stat-card"><h3>Teachers</h3><div class="stat-number">${teachers.length}</div></div>
-            <div class="stat-card"><h3>Admins</h3><div class="stat-number">${admins.length}</div></div>
-            <div class="stat-card"><h3>Total Users</h3><div class="stat-number">${users.length}</div></div>
-        `;
-
-        const renderTable = (title, rows, fields) => `
-            <div class="card">
-                <h3>${title}</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            ${fields.map(field => `<th>${field.label}</th>`).join('')}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rows.map(row => `
-                            <tr>
-                                ${fields.map(field => `<td>${field.render(row)}</td>`).join('')}
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            </div>
-        `;
-
-        document.getElementById('userTables').innerHTML = `
-            ${renderTable('Students', students, [
-                { label: 'ID', render: r => r.id },
-                { label: 'Username', render: r => r.username },
-                { label: 'Full Name', render: r => r.fullName },
-                { label: 'Email', render: r => r.email || 'N/A' },
-                { label: 'Class', render: r => r.class || 'N/A' },
-                { label: 'Stream', render: r => r.stream || 'N/A' },
-                { label: 'Role', render: r => r.role || 'Student' },
-                { label: 'Admin', render: r => r.is_admin ? 'Yes' : 'No' },
-                { label: 'Paid', render: r => r.payment_status || 'unpaid' }
-            ])}
-            ${renderTable('Teachers', teachers, [
-                { label: 'ID', render: r => r.id },
-                { label: 'Username', render: r => r.username },
-                { label: 'Full Name', render: r => r.fullName },
-                { label: 'Email', render: r => r.email || 'N/A' },
-                { label: 'Subjects', render: r => r.subjects || 'N/A' },
-                { label: 'Class', render: r => r.class || 'N/A' },
-                { label: 'Stream', render: r => r.stream || 'N/A' },
-                { label: 'Role', render: r => r.role || 'Teacher' },
-                { label: 'Admin', render: r => r.is_admin ? 'Yes' : 'No' },
-                { label: 'Paid', render: r => r.payment_status || 'unpaid' }
-            ])}
-            ${renderTable('Admin Users', admins, [
-                { label: 'ID', render: r => r.id },
-                { label: 'Username', render: r => r.username },
-                { label: 'Full Name', render: r => r.fullName },
-                { label: 'Email', render: r => r.email || 'N/A' },
-                { label: 'Type', render: r => r.type || 'N/A' },
-                { label: 'Class', render: r => r.class || 'N/A' },
-                { label: 'Stream', render: r => r.stream || 'N/A' },
-                { label: 'Role', render: r => r.role || 'N/A' }
-            ])}
-        `;
+        let showAll = {};
+        const applyFilters = () => {
+            const query = document.getElementById('userSearch').value.trim().toLowerCase();
+            const type = document.getElementById('userTypeFilter').value;
+            const status = document.getElementById('userStatusFilter').value;
+            document.querySelectorAll('[data-user-group]').forEach(group => {
+                const groupType = group.dataset.userGroup;
+                group.hidden = type !== 'all' && type !== groupType;
+                const allRows = grouped[groupType].filter(user => {
+                    const haystack = [user.id,user.username,user.fullName,user.email,user.class,user.stream,user.subjects,user.role].join(' ').toLowerCase();
+                    const active = user.is_active === false ? 'inactive' : 'active';
+                    return (!query || haystack.includes(query)) && (status === 'all' || status === active);
+                });
+                const displayRows = showAll[groupType] || query || status !== 'all' ? allRows : allRows.slice(0,8);
+                const tbody = group.querySelector('tbody');
+                tbody.innerHTML = renderRows(displayRows, groupType);
+                group.querySelector('.list-count-note').textContent = `Showing ${displayRows.length} of ${allRows.length}`;
+                const toggle = group.querySelector('[data-show-all]');
+                toggle.hidden = allRows.length <= 8;
+                toggle.textContent = showAll[groupType] ? 'Show less' : 'Show full list';
+                toggle.setAttribute('aria-expanded', String(!!showAll[groupType]));
+            });
+        };
+        document.getElementById('userSearch').addEventListener('input', applyFilters);
+        document.getElementById('userTypeFilter').addEventListener('change', applyFilters);
+        document.getElementById('userStatusFilter').addEventListener('change', applyFilters);
+        document.querySelectorAll('[data-show-all]').forEach(button => button.addEventListener('click', () => {
+            const type = button.dataset.showAll;
+            showAll[type] = !showAll[type];
+            applyFilters();
+        }));
+        applyFilters();
     } catch (error) {
-        contentArea.innerHTML = '<p class="error">Error loading user accounts</p>';
+        contentArea.innerHTML = '<p class="error">Could not load user accounts. Please retry.</p>';
+        console.error('[Admin] account list failed:', error);
     }
 }
-
 async function loadAccountCheck() {
     const contentArea = document.getElementById('content-area');
     contentArea.innerHTML = `
@@ -1476,6 +1509,9 @@ async function loadAudioBeats() {
 
 // Start the console only when a signed-in session exists.
 (function bootAdmin() {
+    setupMenuHandlers();
+    const savedTheme = localStorage.getItem('mhs-admin-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.adminTheme = savedTheme;
     if (typeof MHS === 'undefined') return;
     MHS.requireSession('/login').then(function (user) {
         if (!user) return;
