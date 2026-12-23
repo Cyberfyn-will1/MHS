@@ -19,14 +19,15 @@ from __future__ import annotations
 
 import json
 
-from flask import Blueprint, jsonify, send_from_directory
+from flask import Blueprint, jsonify
 
 from .. import db
 from ..auth import current_user, login_required
 from ..cache import get_cache
-from ..config import PUBLIC_DIR, get_config
+from ..config import get_config
 from ..roles import STAFF_SQL, can, cards_for, group_of, role_title
 from ..services import terms, wellbeing
+from ..page_files import serve_public_page
 
 dashboard_api = Blueprint("dashboard_api", __name__)
 
@@ -51,7 +52,7 @@ IMPLEMENTED_CARDS = frozenset({
 @dashboard_api.route("/role-dashboard", methods=["GET"])
 def dashboard_page():
     """Serve the dashboard shell; JavaScript fills in the panels."""
-    return send_from_directory(PUBLIC_DIR, "dashboard-shell.html")
+    return serve_public_page("dashboard-shell.html")
 
 
 def _safe_rows(sql: str, params=None) -> list[dict]:

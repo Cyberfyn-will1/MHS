@@ -11,12 +11,12 @@ Purpose: Render the landing page from templates with live school data, decide
 
 from __future__ import annotations
 
-from flask import Blueprint, redirect, render_template, request, send_from_directory
+from flask import Blueprint, redirect, render_template, request
 
 from . import db
 from .auth import current_user
 from .cache import get_cache
-from .config import PUBLIC_DIR
+from .page_files import serve_public_page
 from .roles import STAFF_SQL, can
 from .services import curriculum
 
@@ -168,7 +168,7 @@ def landing():
 
 
 def _page(filename: str):
-    return send_from_directory(PUBLIC_DIR, filename)
+    return serve_public_page(filename)
 
 
 @web.route("/subjects")
