@@ -142,7 +142,6 @@ def create_app() -> Flask:
 
     _register_middleware(app)
     _register_blueprints(app)
-    _register_pages(app)
     register_error_handlers(app)
 
     log.info("MHS ready (env=%s, debug=False)", cfg.ENV)
@@ -346,33 +345,3 @@ def _register_blueprints(app: Flask) -> None:
         app.register_blueprint(blueprint)
 
 
-def _register_pages(app: Flask) -> None:
-    """Friendly URLs for the static pages."""
-
-    pages = {
-        "/login": "login.html",
-        "/signin": "login.html",
-        "/admin": "admin.html",
-        "/console": "admin.html",
-        "/feedback": "feedback.html",
-        "/payment": "payment.html",
-        "/teacher-chat": "teacher-chat.html",
-        "/messages": "teacher-chat.html",
-        "/audio": "audio.html",
-        "/onboarding": "onboarding.html",
-        "/simulations": "simulations.html",
-        "/sleep": "sleep.html",
-    }
-
-    def make_view(filename: str):
-        def view():
-            return send_from_directory(PUBLIC_DIR, filename)
-
-        view.__name__ = f"page_{filename.replace('.', '_').replace('-', '_')}"
-        return view
-
-    for path, filename in pages.items():
-        # Every route needs its own endpoint name, even when two paths share
-        # one file (for example "/" and "/home").
-        endpoint = "page_" + (path.strip("/").replace("/", "_") or "root")
-        app.add_url_rule(path, endpoint=endpoint, view_func=make_view(filename))
