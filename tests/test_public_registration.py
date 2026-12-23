@@ -38,7 +38,8 @@ import pytest
 
 from mhs import create_app, db
 from mhs.security import hash_password
-import importlib\nauth_api_module = importlib.import_module('mhs.api.auth_api')
+import importlib
+auth_api_module = importlib.import_module('mhs.api.auth_api')
 
 
 @pytest.fixture(scope="module")
