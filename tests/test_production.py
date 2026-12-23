@@ -662,3 +662,26 @@ def test_parent_dashboard_shows_only_linked_children(app):
         db.execute("DELETE FROM students WHERE id = ANY(%s)",
                    ([own_child, other_child],))
         db.execute("DELETE FROM teachers WHERE id = %s", (parent_id,))
+
+
+def test_friendly_page_routes_serve_the_expected_pages(client):
+    """Vercel must resolve the friendly URLs to the same page assets as local Flask."""
+    login = client.get("/login")
+    signin = client.get("/signin")
+    simulations = client.get("/simulations")
+    dashboard = client.get("/dashboard")
+
+    assert login.status_code == 200
+    assert b"Sign in | Mengo Hub School" in login.data
+    assert signin.status_code == 200
+    assert b"Sign in | Mengo Hub School" in signin.data
+    assert simulations.status_code == 302
+    assert simulations.headers["Location"].startswith("/login")
+    assert dashboard.status_code == 302
+    assert dashboard.headers["Location"].startswith("/login")
+
+
+def test_public_static_page_assets_are_served(client):
+    response = client.get("/login.html")
+    assert response.status_code == 200
+    assert b"Sign in | Mengo Hub School" in response.data
