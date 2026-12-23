@@ -21,7 +21,10 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
+import json
 import os
+import urllib.error
+import urllib.request
 import re
 import secrets
 import smtplib
@@ -173,7 +176,36 @@ def _registration_age_allowed(date_of_birth: str, guardian_email: str | None,
 
 
 def _send_registration_email(recipient: str, subject: str, body: str) -> None:
-    """Send verification using explicitly configured SMTP; never log tokens."""
+    """Send verification through Resend or SMTP; never log credentials or tokens."""
+    resend_key = os.getenv("RESEND_API_KEY", "").strip()
+    resend_sender = os.getenv("RESEND_FROM", os.getenv("SMTP_FROM", "")).strip()
+    if resend_key:
+        if not resend_sender:
+            raise RuntimeError("Resend sender address is not configured.")
+        payload = json.dumps({
+            "from": resend_sender,
+            "to": [recipient],
+            "subject": subject,
+            "text": body,
+        }).encode("utf-8")
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {resend_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Mengo-Hub-School/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                if not 200 <= response.status < 300:
+                    raise RuntimeError("Email provider rejected the message.")
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise RuntimeError("Email provider could not be reached.") from exc
+        return
+
     host = os.getenv("SMTP_HOST", "").strip()
     username = os.getenv("SMTP_USERNAME", "").strip()
     password = os.getenv("SMTP_PASSWORD", "")
