@@ -22,3 +22,10 @@ def test_public_registration_is_student_only_and_has_guardian_gate():
     assert not _registration_age_allowed("2012-01-01", None, False)[0]
     assert not _registration_age_allowed("2012-01-01", "guardian@example.com", False)[0]
     assert _registration_age_allowed("2012-01-01", "guardian@example.com", True)[0]
+
+
+def test_tutor_milestone_contract_is_limited_to_known_phases_and_keys():
+    from mhs.api.tutor_api import MILESTONES, PHASES
+    assert PHASES == {"foundation", "practice", "mastery"}
+    assert "mastery_checked" in MILESTONES
+    assert "arbitrary_admin_role" not in PHASES
