@@ -1,0 +1,4 @@
+[tool.vercel]
+# Pin the Flask WSGI application entrypoint so Vercel does not infer a
+# different module as the application grows.
+entrypoint = "wsgi:app"
