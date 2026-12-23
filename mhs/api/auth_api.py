@@ -285,11 +285,14 @@ def register_student():
         return jsonify({"success": False, "message": "Registration email could not be sent. Please try again later."}), 503
 
 
-@auth_api.route("/api/auth/verify-registration", methods=["GET"])
+@auth_api.route("/api/auth/verify-registration", methods=["POST"])
 def verify_registration():
     """Consume a verification link and activate the learner after required approvals."""
-    token = request.args.get("token", "")
-    kind = request.args.get("kind", "")
+    if not is_same_origin(request):
+        return jsonify({"success": False, "message": "Cross-site verification blocked"}), 403
+    data = request.get_json(silent=True) or {}
+    token = data.get("token", "")
+    kind = data.get("kind", "")
     if kind not in {"email", "guardian"} or not isinstance(token, str) or len(token) < 32:
         return jsonify({"success": False, "message": "Invalid verification link."}), 400
     column = "email_token_hash" if kind == "email" else "guardian_token_hash"
