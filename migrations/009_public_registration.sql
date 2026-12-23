@@ -42,3 +42,9 @@ CREATE TABLE IF NOT EXISTS learning_milestones (
 );
 CREATE INDEX IF NOT EXISTS learning_milestones_user_idx
     ON learning_milestones (user_id, achieved_at DESC);
+
+-- These tables are only accessed through the trusted Flask server.
+-- No browser-facing Supabase policy is granted.
+ALTER TABLE pending_registrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trial_access ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_milestones ENABLE ROW LEVEL SECURITY;
