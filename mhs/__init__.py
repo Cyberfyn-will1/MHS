@@ -25,7 +25,7 @@ import uuid
 
 from urllib.parse import quote
 
-from flask import Flask, g, jsonify, redirect, request, send_from_directory
+from flask import Flask, g, jsonify, redirect, request
 from werkzeug.exceptions import HTTPException
 
 from .api import ALL_BLUEPRINTS
@@ -36,6 +36,7 @@ from .db import apply_migrations, health
 from .errors import register_error_handlers
 from .logging_setup import get_logger, setup_logging
 from .security import client_ip, is_same_origin
+from .page_files import serve_public_page
 
 log = get_logger("mhs.app")
 
@@ -366,7 +367,7 @@ def _register_pages(app: Flask) -> None:
 
     def make_view(filename: str):
         def view():
-            return send_from_directory(PUBLIC_DIR, filename)
+            return serve_public_page(filename)
 
         view.__name__ = f"page_{filename.replace('.', '_').replace('-', '_')}"
         return view
