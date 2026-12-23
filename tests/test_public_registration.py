@@ -273,3 +273,41 @@ def test_tutor_teaches_only_from_server_selected_curriculum_topic(registration_c
                       "learning_milestones", "students"):
             column = "id" if table == "students" else "user_id"
             db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
+
+
+def test_registration_email_uses_resend_when_configured(monkeypatch):
+    import json
+    import urllib.request
+    from mhs.api import auth_api as module
+
+    captured = {}
+    class Response:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self): return b'{"id":"email_test_123"}'
+
+    def fake_urlopen(request, timeout=0):
+        captured["url"] = request.full_url
+        captured["authorization"] = request.get_header("Authorization")
+        captured["payload"] = json.loads(request.data.decode("utf-8"))
+        captured["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setenv("RESEND_API_KEY", "re_test_only")
+    monkeypatch.setenv("RESEND_FROM", "Mengo Hub <onboarding@example.com>")
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    monkeypatch.delenv("SMTP_USERNAME", raising=False)
+    monkeypatch.delenv("SMTP_PASSWORD", raising=False)
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    module._send_registration_email(
+        "learner@example.com", "Verify your account", "Open the verification link."
+    )
+
+    assert captured["url"] == "https://api.resend.com/emails"
+    assert captured["authorization"] == "Bearer re_test_only"
+    assert captured["payload"]["from"] == "Mengo Hub <onboarding@example.com>"
+    assert captured["payload"]["to"] == ["learner@example.com"]
+    assert captured["payload"]["subject"] == "Verify your account"
+    assert "verification link" in captured["payload"]["text"].lower()
