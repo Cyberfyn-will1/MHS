@@ -687,11 +687,10 @@ def test_public_static_page_assets_are_served(client):
     assert b"Sign in | Mengo Hub School" in response.data
 
 
-def test_vercel_entrypoint_is_explicit_and_points_to_wsgi_app():
-    import tomllib
-
-    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert config["tool"]["vercel"]["entrypoint"] == "wsgi:app"
+def test_vercel_wsgi_entrypoint_exports_the_flask_application():
+    source = (ROOT / "wsgi.py").read_text(encoding="utf-8")
+    assert "from mhs import create_app" in source
+    assert "app = create_app()" in source
 
 
 def test_friendly_page_routes_are_registered_by_flask(client):
