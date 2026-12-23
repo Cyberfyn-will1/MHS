@@ -43,6 +43,7 @@ log = get_logger("mhs.app")
 # Routes that must work before a session exists.
 CSRF_EXEMPT = {
     "/api/login",
+    "/api/auth/register",
     "/api/auth/login",
     "/api/auth/recover",
     "/api/recover",
@@ -352,6 +353,7 @@ def _register_pages(app: Flask) -> None:
 
     pages = {
         "/login": "login.html",
+        "/register": "register.html",
         "/signin": "login.html",
         "/admin": "admin.html",
         "/console": "admin.html",
