@@ -13,7 +13,9 @@ def test_admin_menu_handlers_are_bound_during_boot():
 def test_admin_account_tables_have_filters_and_short_lists():
     source = (ROOT / "public" / "admin.js").read_text(encoding="utf-8")
     users = source.split("async function loadUsers()", 1)[1].split("\nasync function ", 1)[0]
-    assert "data-user-filter" in users
+    assert "id=\"userSearch\"" in users
+    assert "id=\"userTypeFilter\"" in users
+    assert "id=\"userStatusFilter\"" in users
     assert "data-show-all" in users
     assert "slice(0, 8)" in users
 
