@@ -354,6 +354,7 @@ def _register_pages(app: Flask) -> None:
     pages = {
         "/login": "login.html",
         "/register": "register.html",
+        "/verify-registration": "verify-registration.html",
         "/signin": "login.html",
         "/admin": "admin.html",
         "/console": "admin.html",
