@@ -83,6 +83,8 @@
 
         MHS.saveSession(data.session);
         sessionStorage.setItem('mhs_user', JSON.stringify(data.user));
+        if (data.trial_active) sessionStorage.setItem('mhs_trial', JSON.stringify({active: true, days: data.trial_days_remaining || 0}));
+        else sessionStorage.removeItem('mhs_trial');
 
         if (data.onboarding_required) {
           show('Welcome! Let us finish setting up your account.', 'success');
