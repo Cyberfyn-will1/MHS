@@ -6,6 +6,10 @@ The registration feature uses the existing MHS PostgreSQL database (Supabase pro
 
 Configure these as encrypted Environment Variables for the production and preview environments, then redeploy:
 
+- `RESEND_API_KEY` — preferred: Resend API key, stored as an encrypted Vercel environment variable.
+- `RESEND_FROM` — verified sender, for example `Mengo Hub <noreply@your-verified-domain>`.
+
+Alternatively, use SMTP:
 - `SMTP_HOST` — SMTP server hostname.
 - `SMTP_PORT` — normally `587`.
 - `SMTP_USERNAME` — SMTP login.
@@ -14,7 +18,7 @@ Configure these as encrypted Environment Variables for the production and previe
 - `SMTP_USE_TLS` — `true` for STARTTLS.
 - `PUBLIC_BASE_URL` — `https://mengo-hub-school.vercel.app`.
 
-Do not put SMTP secrets in GitHub files, source code, or chat. Registration intentionally returns a service-unavailable response when SMTP is not configured; it does not create accounts without verifiable email delivery.
+Do not put SMTP secrets in GitHub files, source code, or chat. Registration intentionally returns a service-unavailable response when neither Resend nor SMTP is configured; it does not create accounts without verifiable email delivery.
 
 ## Registration and trial rules
 
@@ -32,3 +36,8 @@ Migration `009_public_registration.sql` is applied by the existing migration run
 ## Tutor
 
 The initial Learning Tutor is a protected learner page. It uses the existing optional local GGUF inference service when available, requires a verified topic summary as grounding, and stores learner milestones server-side. The AI tutor returns an explicit unavailable state when no local model is configured; milestone tracking remains usable.
+
+
+## Recommended email provider
+
+Resend is supported as the preferred server-side email provider. Verify a sending domain in Resend, then add `RESEND_API_KEY` and `RESEND_FROM` to Vercel as encrypted variables for production and preview. Keep the API key private. Redeploy after adding variables. A test registration should deliver the learner verification email; a minor's guardian approval email is sent separately. Do not use a personal mailbox as a public bulk sender.
