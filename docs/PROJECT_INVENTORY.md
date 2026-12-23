@@ -4,7 +4,7 @@
 
 - **Product:** Mengo Hub School (MHS), a school portal for students, teachers, parents, and staff.
 - **Backend:** Python and Flask.
-- **Database:** PostgreSQL, with ordered SQL migrations in `migrations/`.
+- **Database:** PostgreSQL hosted by the connected Supabase project `mhs-staging` (EU West), with ordered SQL migrations in `migrations/`; the Vercel app currently uses this database.
 - **Cache:** Redis is optional; an in-process fallback is available.
 - **Frontend:** Static browser pages and assets in `public/`, plus Jinja templates in `templates/`.
 - **Study content:** Curriculum files in `data/curriculum/`; the README documents 49 subjects and 222 topics.
@@ -28,4 +28,4 @@
 
 ## External integrations
 
-At inspection time, the connected Supabase and Vercel accounts returned no projects. No Supabase schema, Vercel project, environment variable, or deployment was changed. Recheck account/team selection before configuring either service.
+The Vercel project `mengo-hub-school` is connected to `Cyberfyn-will1/MHS`; production URL is `https://mengo-hub-school.vercel.app`. The Supabase project `mhs-staging` (region `eu-west-1`) is active and its PostgreSQL database is the application's current database. Do not use it for synthetic demo records because the live Vercel app also connects to it. Public registration requires SMTP configuration; the Learning Tutor's inference requires a configured GGUF model or online provider. See `docs/ROADMAP_8_PHASES.md` and `docs/REGISTRATION_AND_TUTOR_SETUP.md` for current blockers and phase gates.
