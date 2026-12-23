@@ -102,6 +102,27 @@ def test_landing_page_loads(client):
     assert b"Newton Paul" in response.data
 
 
+def test_login_page_redirects_to_vercel_public_asset_and_preserves_next(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    response = client.get("/login?next=%2Fdashboard")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login.html?next=%2Fdashboard"
+
+
+def test_study_page_redirects_to_vercel_public_asset(client, admin_session, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    response = client.get("/study", headers=admin_session)
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/study.html"
+
+
+def test_dashboard_shell_redirects_to_vercel_public_asset(client, admin_session, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    response = client.get("/dashboard", headers=admin_session)
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/dashboard-shell.html"
+
+
 def test_health_reports_database(client):
     response = client.get("/health")
     assert response.status_code == 200
