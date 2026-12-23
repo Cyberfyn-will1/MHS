@@ -104,10 +104,22 @@
                 <svg class="nic" style="--c:#3b82f6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                 Dashboard
             </a>
-            <a class="side-link" href="/messages" data-tip="Chats">
-                <svg class="nic" style="--c:#8b5cf6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
-                Messages
-            </a>
+            <div class="side-more">
+                <button class="side-link side-more-toggle" type="button" data-more-toggle
+                        aria-controls="moreNavigation" aria-expanded="false">
+                    <svg class="nic" style="--c:#8b5cf6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                    More
+                    <svg class="more-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
+                </button>
+                <div class="side-more-menu" id="moreNavigation" aria-label="More navigation" hidden>
+                    <a class="side-link" href="/messages">
+                        <svg class="nic" style="--c:#8b5cf6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                        Messages
+                    </a>
+                    <a class="side-link" href="/feedback">Send feedback</a>
+                    <a class="side-link" href="/onboarding">Account setup</a>
+                </div>
+            </div>
             <a class="side-link" href="/subjects" data-nav="subjects" data-tip="Every subject and topic">
                 <svg class="nic" style="--c:#0ea5e9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>
                 Subjects
