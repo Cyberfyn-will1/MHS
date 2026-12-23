@@ -18,7 +18,7 @@ from flask import Blueprint, jsonify, request
 from .. import db
 from ..auth import current_user, login_required, onboarding_complete_required
 from ..security import clean_text, is_same_origin
-from ..services import curriculum
+from ..services import curriculum, learning_resources
 
 study_api = Blueprint("study_api", __name__)
 
@@ -48,6 +48,19 @@ def subject(slug):
 def search():
     query = clean_text(request.args.get("q"), 60)
     return jsonify({"success": True, "results": curriculum.search(query)})
+
+
+@study_api.route("/api/study/resources", methods=["GET"])
+@login_required
+def resources():
+    """Return only reviewed educational links, with optional topic filters."""
+    subject_name = clean_text(request.args.get("subject"), 80)
+    level = clean_text(request.args.get("level"), 3).upper()
+    topic = clean_text(request.args.get("topic"), 160)
+    if level and level not in curriculum.LEVELS:
+        return jsonify({"success": False, "message": "Choose a class from S1 to S6."}), 400
+    items = learning_resources.list_resources(subject_name, level, topic)
+    return jsonify({"success": True, "resources": items, "count": len(items)})
 
 
 @study_api.route("/api/study/quiz", methods=["POST"])
