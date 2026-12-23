@@ -171,6 +171,55 @@ def _page(filename: str):
     return send_from_directory(PUBLIC_DIR, filename)
 
 
+@web.route("/login")
+@web.route("/signin")
+def login_page():
+    """Public sign-in page; keep this route inside the registered web blueprint."""
+    return _page("login.html")
+
+
+@web.route("/admin")
+@web.route("/console")
+def admin_page():
+    return _page("admin.html")
+
+
+@web.route("/feedback")
+def feedback_page():
+    return _page("feedback.html")
+
+
+@web.route("/payment")
+def payment_page():
+    return _page("payment.html")
+
+
+@web.route("/teacher-chat")
+@web.route("/messages")
+def messages_page():
+    return _page("teacher-chat.html")
+
+
+@web.route("/audio")
+def audio_page():
+    return _page("audio.html")
+
+
+@web.route("/onboarding")
+def onboarding_page():
+    return _page("onboarding.html")
+
+
+@web.route("/simulations")
+def simulations_page():
+    return _page("simulations.html")
+
+
+@web.route("/sleep")
+def sleep_page():
+    return _page("sleep.html")
+
+
 @web.route("/subjects")
 @web.route("/study")
 def study_page():
