@@ -260,13 +260,13 @@ def register_student():
              hash_token(email_token), hash_token(guardian_token) if guardian_token else None),
         )
         base_url = os.getenv("PUBLIC_BASE_URL", request.url_root.rstrip("/")).rstrip("/")
-        verify_url = f"{base_url}/api/auth/verify-registration?kind=email&token={email_token}"
+        verify_url = f"{base_url}/verify-registration?kind=email&token={email_token}"
         _send_registration_email(
             email, "Verify your Mengo Hub learner account",
             f"Hello {full_name},\n\nVerify your email to continue registration:\n{verify_url}\n\nThis link expires in 24 hours. If you did not request this, ignore this email."
         )
         if guardian_email and guardian_token:
-            guardian_url = f"{base_url}/api/auth/verify-registration?kind=guardian&token={guardian_token}"
+            guardian_url = f"{base_url}/verify-registration?kind=guardian&token={guardian_token}"
             _send_registration_email(
                 guardian_email, "Parent/guardian approval for Mengo Hub",
                 f"A learner has requested an account on Mengo Hub. Review and approve by opening this link:\n{guardian_url}\n\nThis link expires in 24 hours. If you did not expect this request, ignore this email."
@@ -330,7 +330,8 @@ def verify_registration():
             cur.execute("DELETE FROM pending_registrations WHERE id=%s", (pending["id"],))
     audit.record(user_id, pending["username"], "public_registration", "students", "14-day trial")
     return jsonify({"success": True, "verified": True, "registered": True,
-                    "message": "Your account is ready. Sign in using your email username."})
+                    "username": pending["username"],
+                    "message": "Your account is ready. Sign in with username " + pending["username"] + "."})
 
 
 # ---------------------------------------------------------------------------
