@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>Create learner account | Mengo Hub</title>
+<link rel="stylesheet" href="/css/mhs-ui.css"><link rel="stylesheet" href="/css/landing.css">
+<style>
+body{min-height:100vh;background:#0b1220;color:#e5edf8;display:grid;place-items:center;padding:24px}
+.signup{width:min(100%,520px);padding:clamp(22px,5vw,38px);background:#151f31;border:1px solid #2b3a52;border-radius:22px;box-shadow:0 24px 70px #0005}
+.signup h1{font-size:1.8rem;margin:0 0 8px}.signup p{color:#a9b8cd;line-height:1.55}
+.signup label{display:grid;gap:6px;margin:14px 0;font-size:.9rem}
+.signup input{width:100%;padding:12px 13px;border:1px solid #34445f;border-radius:11px;background:#0c1525;color:#f5f8ff;font:inherit}
+.signup .check{display:flex;align-items:flex-start;gap:10px}.signup .check input{width:auto;margin-top:4px}
+.signup button{width:100%;padding:13px;border:0;border-radius:11px;background:#3478ed;color:white;font-weight:700;font-size:1rem;cursor:pointer}
+.signup button:disabled{opacity:.6;cursor:wait}.notice{padding:12px;border-radius:10px;background:#1e2e46;margin:12px 0}.notice.error{background:#4b2028;color:#ffd6dc}
+.small{font-size:.82rem}.links{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.links a{color:#91baff}
+</style>
+</head>
+<body>
+<main class="signup">
+<a href="/" aria-label="Mengo Hub home">← Mengo Hub School</a>
+<h1>Create your learner account</h1>
+<p>Get access to subject summaries, practice, learning progress and your personal dashboard. Eligible new learners receive a 14-day trial.</p>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<form id="registrationForm">
+<label>Full name<input name="full_name" autocomplete="name" maxlength="100" required></label>
+<label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label>Date of birth<input name="date_of_birth" type="date" required></label>
+<div id="guardianFields" hidden>
+<label>Parent or guardian email<input name="guardian_email" type="email" autocomplete="email"></label>
+<label class="check"><input name="guardian_consent" type="checkbox"><span>I have permission to provide this guardian's email. The guardian must approve by email before the account is activated.</span></label>
+</div>
+<label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><span class="small">At least 10 characters, with uppercase, lowercase, a number and a symbol.</span></label>
+<label class="check"><input name="terms_accepted" type="checkbox" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">terms of use</a> and understand the trial lasts 14 days.</span></label>
+<button id="submit" type="submit">Create account</button>
+</form>
+<p class="small">Learner registration is for ages 13 and above. Under-18 learners need parent/guardian approval. Teacher and administrator accounts are issued separately.</p>
+<div class="links"><a href="/login">Already have an account? Sign in</a><a href="/">Home</a></div>
+</main>
+<script src="/js/register.js?v=20261223a"></script>
+</body></html>
