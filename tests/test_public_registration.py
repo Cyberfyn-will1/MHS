@@ -278,7 +278,8 @@ def test_tutor_teaches_only_from_server_selected_curriculum_topic(registration_c
 def test_registration_email_uses_resend_when_configured(monkeypatch):
     import json
     import urllib.request
-    from mhs.api import auth_api as module
+    import importlib
+    module = importlib.import_module('mhs.api.auth_api')
 
     captured = {}
     class Response:
