@@ -48,6 +48,7 @@ ABOUT = [
 # URL cannot bypass it.
 GATED_PAGES = {
     "/dashboard",
+    "/tutor",
     "/role-dashboard",
     "/admin",
     "/console",
