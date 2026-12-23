@@ -685,3 +685,16 @@ def test_public_static_page_assets_are_served(client):
     response = client.get("/login.html")
     assert response.status_code == 200
     assert b"Sign in | Mengo Hub School" in response.data
+
+
+def test_vercel_entrypoint_is_explicit_and_points_to_wsgi_app():
+    import tomllib
+
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert config["tool"]["vercel"]["entrypoint"] == "wsgi:app"
+
+
+def test_friendly_page_routes_are_registered_by_flask(client):
+    """Friendly URLs must remain app routes, not only static-file aliases."""
+    rules = {rule.rule for rule in client.application.url_map.iter_rules()}
+    assert {"/login", "/signin", "/dashboard", "/simulations", "/subjects"} <= rules
