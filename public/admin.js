@@ -685,7 +685,7 @@ async function loadUsers() {
                 </div>
                 <div class="table-scroll"><table class="data-table compact-user-table">
                     <thead><tr><th>ID</th><th>Account</th><th>Full name</th><th>Class / Subjects</th><th>Role</th><th>Active</th>${type === 'admin' ? '' : '<th>Paid</th>'}</tr></thead>
-                    <tbody>${renderRows(rows.slice(0,8), type)}</tbody>
+                    <tbody>${renderRows(rows.slice(0, 8), type)}</tbody>
                 </table></div>
                 <p class="list-count-note">Showing ${Math.min(rows.length,8)} of ${rows.length}</p>
             </section>`;
@@ -707,7 +707,7 @@ async function loadUsers() {
                     const active = user.is_active === false ? 'inactive' : 'active';
                     return (!query || haystack.includes(query)) && (status === 'all' || status === active);
                 });
-                const displayRows = showAll[groupType] || query || status !== 'all' ? allRows : allRows.slice(0,8);
+                const displayRows = showAll[groupType] || query || status !== 'all' ? allRows : allRows.slice(0, 8);
                 const tbody = group.querySelector('tbody');
                 tbody.innerHTML = renderRows(displayRows, groupType);
                 group.querySelector('.list-count-note').textContent = `Showing ${displayRows.length} of ${allRows.length}`;
