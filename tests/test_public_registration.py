@@ -224,3 +224,52 @@ def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_clie
                       "learning_milestones", "students"):
             column = "id" if table == "students" else "user_id"
             db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
+
+
+def test_tutor_teaches_only_from_server_selected_curriculum_topic(registration_client, monkeypatch):
+    tutor_module = importlib.import_module("mhs.api.tutor_api")
+    captured = {}
+    monkeypatch.setattr(tutor_module.ai_local, "chat",
+                        lambda prompt: captured.update({"prompt": prompt}) or {"ok": True, "reply": "Try this example."})
+    user_id = "TUT" + uuid.uuid4().hex[:6].upper()
+    username = "grounded." + uuid.uuid4().hex[:8]
+    db.execute(
+        """INSERT INTO students (id,username,password,fullname,email,role,is_admin,
+                                  payment_status,must_reset_password,login_attempts)
+             VALUES (%s,%s,%s,%s,%s,'Normal student',0,'paid',0,0)""",
+        (user_id, username, hash_password("Tutor#Pass2026"), "Grounded Tutor Learner",
+         username + "@example.com"),
+    )
+    try:
+        login = registration_client.post("/api/login", json={
+            "username": username, "password": "Tutor#Pass2026"
+        }).get_json()
+        headers = {
+            "X-Session-Token": login["session"]["session_token"],
+            "X-CSRF-Token": login["session"]["csrf_token"],
+        }
+        assert registration_client.post("/api/terms/accept", headers=headers,
+                                         json={"agree": True}).status_code == 200
+        detail = registration_client.get(
+            "/api/study/subject/mathematics-olevel?class=S1"
+        ).get_json()["subject"]
+        topic = detail["topics"][0]
+        response = registration_client.post("/api/tutor/teach", headers=headers, json={
+            "subject_slug": detail["slug"], "class_level": "S1",
+            "topic_id": topic["id"], "question": "Can you explain this idea?",
+        })
+        assert response.status_code == 200
+        assert response.get_json()["reply"] == "Try this example."
+        assert topic["summary"] in captured["prompt"]
+        assert "verified_summary" not in captured["prompt"]
+
+        invalid = registration_client.post("/api/tutor/teach", headers=headers, json={
+            "subject_slug": detail["slug"], "class_level": "S1",
+            "topic_id": "not-a-real-topic", "question": "Explain this.",
+        })
+        assert invalid.status_code == 404
+    finally:
+        for table in ("user_sessions", "terms_acceptances", "user_onboarding",
+                      "learning_milestones", "students"):
+            column = "id" if table == "students" else "user_id"
+            db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
