@@ -27,6 +27,15 @@
                 </div>
             </div>
             <div class="header-right">
+                <button class="admin-icon-button" type="button" data-about-toggle aria-label="About Mengo Senior School" title="About Mengo Senior School">ⓘ</button>
+                <div class="admin-settings-wrap">
+                    <button class="admin-icon-button" type="button" data-settings-toggle aria-label="Settings" aria-expanded="false" title="Settings">⚙</button>
+                    <div class="admin-settings-menu" id="admin-settings-menu" hidden>
+                        <button type="button" data-admin-theme="dark">Dark appearance</button>
+                        <button type="button" data-admin-theme="light">Light appearance</button>
+                        <button type="button" onclick="logout()">Sign out</button>
+                    </div>
+                </div>
                 <button class="btn btn-text" onclick="logout()">Logout</button>
             </div>
         </header>
@@ -36,78 +45,30 @@
             <!-- Sidebar -->
             <aside class="sidebar">
                 <!-- Admin Menu -->
-                <nav class="menu">
-                    <button class="menu-item active" data-view="overview">
-                        <span>📊</span> Overview
-                    </button>
-                    <button class="menu-item" data-view="users">
-                        <span>👥</span> User Accounts
-                    </button>
-                    <button class="menu-item" data-view="account-check">
-                        <span>🧾</span> Account Check
-                    </button>
-                    <button class="menu-item" data-view="payments">
-                        <span>💰</span> Payments
-                    </button>
-                    <button class="menu-item" data-view="feedback">
-                        <span>✉️</span> Feedback
-                    </button>
-                    <button class="menu-item" data-view="logs">
-                        <span>📋</span> Activity Logs
-                    </button>
-                    <button class="menu-item" data-view="system-health">
-                        <span>⚙️</span> System Health
-                    </button>
-                    <button class="menu-item" data-view="audit">
-                        <span>🔎</span> Security Audit
-                    </button>
-                    <button class="menu-item" data-view="add-account">
-                        <span>➕</span> Add Account
-                    </button>
-                    <button class="menu-item" data-view="media">
-                        <span>🖼️</span> Media Manager
-                    </button>
-                    <button class="menu-item" data-view="refresh">
-                        <span>♻️</span> System Refresh
-                    </button>
-                    <button class="menu-item" data-view="recovery">
-                        <span>🔧</span> Recovery Tools
-                    </button>
-                    
-                    <button class="menu-item" data-view="feature-controls">
-                        <span>🎚️</span> Feature Controls
-                    </button>
-
-                    <!-- Email Management -->
-                    <button class="menu-item" data-view="email-management">
-                        <span>📧</span> Email Management
-                    </button>
-
-                    <!-- AI Configuration -->
-                    <button class="menu-item" data-view="ai-configuration">
-                        <span>🤖</span> AI Configuration
-                    </button>
-
-                    <!-- Certificate Manager -->
-                    <button class="menu-item" data-view="certificate-manager">
-                        <span>📋</span> Certificate Manager
-                    </button>
-
-                    <!-- N8N Webhooks -->
-                    <button class="menu-item" data-view="n8n-webhooks">
-                        <span>🔗</span> N8N Webhooks
-                    </button>
-
-                    <!-- 3D Models -->
-                    <button class="menu-item" data-view="3d-models">
-                        <span>🎯</span> 3D Models Manager
-                    </button>
-
-                    <!-- Audio Beats -->
-                    <button class="menu-item" data-view="audio-beats">
-                        <span>🎵</span> Binaural Beats
-                    </button>
-                </nav>
+                <nav class="menu" aria-label="Administration">
+                    <button class="menu-item active" data-view="overview"><span>▦</span> Overview</button>
+                    <button class="menu-item" data-view="users"><span>♙</span> User Accounts</button>
+                    <button class="menu-item" data-view="add-account"><span>＋</span> Add Account</button>
+                    <button class="menu-item" data-view="payments"><span>＄</span> Payments</button>
+                    <button class="menu-item" data-view="feedback"><span>✉</span> Feedback</button>
+                    <button class="menu-item" data-view="logs"><span>≡</span> Activity Logs</button>
+                    <button class="menu-item" data-view="system-health"><span>◉</span> System Health</button>
+                    <button class="menu-item" data-view="audit"><span>⌕</span> Security Audit</button>
+                    <button class="menu-item menu-more-toggle" type="button" data-view="more" aria-expanded="false" aria-controls="admin-more-menu"><span>•••</span> More <span class="menu-chevron">⌄</span></button>
+                    <div class="menu-more" id="admin-more-menu" hidden>
+                        <button class="menu-item" data-view="account-check"><span>▤</span> Account Check</button>
+                        <button class="menu-item" data-view="media"><span>▧</span> Media Manager</button>
+                        <button class="menu-item" data-view="refresh"><span>↻</span> System Refresh</button>
+                        <button class="menu-item" data-view="recovery"><span>⚒</span> Recovery Tools</button>
+                        <button class="menu-item" data-view="feature-controls"><span>☷</span> Feature Controls</button>
+                        <button class="menu-item" data-view="email-management"><span>✉</span> Email Management</button>
+                        <button class="menu-item" data-view="ai-configuration"><span>◎</span> AI Configuration</button>
+                        <button class="menu-item" data-view="certificate-manager"><span>▣</span> Certificate Manager</button>
+                        <button class="menu-item" data-view="n8n-webhooks"><span>↗</span> Automation Webhooks</button>
+                        <button class="menu-item" data-view="3d-models"><span>◇</span> 3D Models</button>
+                        <button class="menu-item" data-view="audio-beats"><span>♫</span> Audio Library</button>
+                    </div>
+                </nav>          </nav>
             </aside>
 
             <!-- Main Content -->
@@ -115,7 +76,7 @@
                 <div id="content-area">
                     <!-- Overview will be loaded here -->
                 </div>
-                <section id="about-mss" class="card">
+                <section id="about-mss" class="card about-card" hidden>
                     <h2>About Mengo Senior School</h2>
                     <p><strong>Founded:</strong> 1895 — Uganda's oldest secondary school.</p>
                     <p><strong>Core values:</strong> Fearing God; Respect for persons & property; Integrity.</p>
@@ -127,7 +88,7 @@
     </div>
 
     <script src="/js/mhs-client.js"></script>
-    <script src="admin.js"></script>
+    <script src="admin.js?v=20261223a"></script>
 <footer class="mhs-author" style="margin-top:2rem;padding:1.1rem;text-align:center;font-size:.8rem;color:#8a94a6;border-top:1px solid rgba(255,255,255,.08)">
     Made by <strong>Newton Paul</strong> &middot; Mengo Hub School
 </footer>
