@@ -1,0 +1,9 @@
+(function(){
+const form=document.getElementById('registrationForm'), notice=document.getElementById('notice'), dob=form.elements.date_of_birth, guardian=document.getElementById('guardianFields'), submit=document.getElementById('submit');
+function needsGuardian(value){if(!value)return false;const birth=new Date(value+'T00:00:00');if(Number.isNaN(birth.getTime()))return false;const today=new Date();let age=today.getFullYear()-birth.getFullYear();const before=today.getMonth()<birth.getMonth()||(today.getMonth()===birth.getMonth()&&today.getDate()<birth.getDate());if(before)age--;return age<18;}
+dob.addEventListener('change',()=>{const required=needsGuardian(dob.value);guardian.hidden=!required;form.elements.guardian_email.required=required;form.elements.guardian_consent.required=required;});
+form.addEventListener('submit',async event=>{event.preventDefault();notice.hidden=true;submit.disabled=true;submit.textContent='Submitting…';
+const data=Object.fromEntries(new FormData(form).entries());data.guardian_consent=form.elements.guardian_consent.checked;data.terms_accepted=form.elements.terms_accepted.checked;
+try{const response=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();notice.hidden=false;notice.className='notice'+(response.ok?'':' error');notice.textContent=result.message||'Registration could not be completed.';if(response.ok){form.hidden=true;}}catch(error){notice.hidden=false;notice.className='notice error';notice.textContent='Connection problem. Check your internet and try again.';}finally{submit.disabled=false;submit.textContent='Create account';}
+});
+})();
