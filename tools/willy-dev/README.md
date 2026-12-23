@@ -27,4 +27,4 @@ Local dry run:
 Set FREELLMAPI_BASE_URL, FREELLMAPI_API_KEY, and optionally FREELLMAPI_MODEL in your shell, then run:
 python tools/willy-dev/willy_dev.py --dry-run
 
-This is a scheduled GitHub Actions runner, not an always-on computer. One inference request and one task are allowed per run. Max output defaults to 3000 tokens. No paid fallback is configured by Willy Dev.
+This is a scheduled GitHub Actions runner, not an always-on computer. One inference request and one task are allowed per run. Maximum output is capped at 10,000 tokens per provider response; the model may stop earlier. The cap can be lowered with `WILLY_DEV_MAX_TOKENS`. No paid fallback is configured by Willy Dev.
