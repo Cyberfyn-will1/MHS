@@ -259,6 +259,8 @@ def register_student():
             (email, username, full_name, hash_password(password), dob, guardian_email,
              hash_token(email_token), hash_token(guardian_token) if guardian_token else None),
         )
+        if not pending:
+            raise RuntimeError("Could not create pending registration.")
         base_url = os.getenv("PUBLIC_BASE_URL", request.url_root.rstrip("/")).rstrip("/")
         verify_url = f"{base_url}/verify-registration?kind=email&token={email_token}"
         _send_registration_email(
