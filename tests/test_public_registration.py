@@ -29,3 +29,141 @@ def test_tutor_milestone_contract_is_limited_to_known_phases_and_keys():
     assert PHASES == {"foundation", "practice", "mastery"}
     assert "mastery_checked" in MILESTONES
     assert "arbitrary_admin_role" not in PHASES
+
+
+# Integration tests use the disposable PostgreSQL database created by MHS CI.
+import re
+import uuid
+import pytest
+
+from mhs import create_app, db
+from mhs.api import auth_api as auth_api_module
+
+
+@pytest.fixture(scope="module")
+def registration_app():
+    application = create_app()
+    application.config.update(TESTING=True)
+    return application
+
+
+@pytest.fixture
+def registration_client(registration_app):
+    return registration_app.test_client()
+
+
+def _token_from_email(message):
+    match = re.search(r"token=([A-Za-z0-9_-]+)", message)
+    assert match, message
+    return match.group(1)
+
+
+def _cleanup_registered_user(username):
+    row = db.query_one("SELECT id FROM students WHERE username=%s", (username,))
+    if not row:
+        return
+    user_id = row["id"]
+    for table, column in (
+        ("user_sessions", "user_id"),
+        ("terms_acceptances", "user_id"),
+        ("user_onboarding", "user_id"),
+        ("trial_access", "user_id"),
+        ("learning_milestones", "user_id"),
+    ):
+        db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
+    db.execute("DELETE FROM students WHERE id=%s", (user_id,))
+
+
+def test_adult_registration_activates_trial_only_after_email_verification(
+    registration_client, monkeypatch
+):
+    sent = []
+    monkeypatch.setattr(auth_api_module, "_send_registration_email",
+                        lambda recipient, subject, body: sent.append((recipient, subject, body)))
+    email = f"adult-{uuid.uuid4().hex[:8]}@example.com"
+    response = registration_client.post("/api/auth/register", json={
+        "full_name": "Adult Test Learner",
+        "email": email,
+        "date_of_birth": "2000-01-01",
+        "password": "Strong#Pass2026",
+        "terms_accepted": True,
+    })
+    assert response.status_code == 202
+    assert len(sent) == 1
+    token = _token_from_email(sent[0][2])
+    pending = db.query_one("SELECT username FROM pending_registrations WHERE email=%s", (email,))
+    assert pending
+
+    waiting = registration_client.post("/api/auth/verify-registration",
+                                        json={"kind": "email", "token": token})
+    assert waiting.status_code == 200
+    assert waiting.get_json()["registered"] is True
+    username = waiting.get_json()["username"]
+    row = db.query_one("SELECT id FROM students WHERE username=%s", (username,))
+    assert row
+    trial = db.query_one("SELECT ends_at FROM trial_access WHERE user_id=%s", (row["id"],))
+    assert trial and trial["ends_at"]
+
+    login = registration_client.post("/api/login", json={
+        "username": username, "password": "Strong#Pass2026"
+    })
+    assert login.status_code == 200
+    payload = login.get_json()
+    assert payload["trial_active"] is True
+    assert payload["trial_days_remaining"] >= 13
+    _cleanup_registered_user(username)
+
+
+def test_minor_registration_requires_and_waits_for_guardian_approval(
+    registration_client, monkeypatch
+):
+    sent = []
+    monkeypatch.setattr(auth_api_module, "_send_registration_email",
+                        lambda recipient, subject, body: sent.append((recipient, subject, body)))
+    email = f"minor-{uuid.uuid4().hex[:8]}@example.com"
+    guardian = f"guardian-{uuid.uuid4().hex[:8]}@example.com"
+    rejected = registration_client.post("/api/auth/register", json={
+        "full_name": "Minor Test Learner", "email": email,
+        "date_of_birth": "2012-01-01", "password": "Strong#Pass2026",
+        "terms_accepted": True,
+    })
+    assert rejected.status_code == 400
+
+    accepted = registration_client.post("/api/auth/register", json={
+        "full_name": "Minor Test Learner", "email": email,
+        "date_of_birth": "2012-01-01", "guardian_email": guardian,
+        "guardian_consent": True, "password": "Strong#Pass2026",
+        "terms_accepted": True,
+    })
+    assert accepted.status_code == 202
+    assert len(sent) == 2
+    email_token = _token_from_email(sent[0][2])
+    guardian_token = _token_from_email(sent[1][2])
+
+    waiting = registration_client.post("/api/auth/verify-registration",
+                                       json={"kind": "email", "token": email_token})
+    assert waiting.status_code == 200
+    assert waiting.get_json().get("registered") is not True
+    assert db.query_one("SELECT 1 FROM students WHERE lower(email)=lower(%s)", (email,)) is None
+
+    approved = registration_client.post("/api/auth/verify-registration",
+                                        json={"kind": "guardian", "token": guardian_token})
+    assert approved.status_code == 200
+    assert approved.get_json()["registered"] is True
+    _cleanup_registered_user(approved.get_json()["username"])
+
+
+def test_registration_fails_closed_and_cleans_pending_row_when_smtp_fails(
+    registration_client, monkeypatch
+):
+    email = f"smtp-fail-{uuid.uuid4().hex[:8]}@example.com"
+    def fail_delivery(*args, **kwargs):
+        raise RuntimeError("SMTP unavailable")
+    monkeypatch.setattr(auth_api_module, "_send_registration_email", fail_delivery)
+    response = registration_client.post("/api/auth/register", json={
+        "full_name": "SMTP Failure Learner", "email": email,
+        "date_of_birth": "2000-01-01", "password": "Strong#Pass2026",
+        "terms_accepted": True,
+    })
+    assert response.status_code == 503
+    assert db.query_one("SELECT 1 FROM pending_registrations WHERE email=%s", (email,)) is None
