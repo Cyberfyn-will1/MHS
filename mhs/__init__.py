@@ -43,6 +43,8 @@ log = get_logger("mhs.app")
 # Routes that must work before a session exists.
 CSRF_EXEMPT = {
     "/api/login",
+    "/api/auth/register",
+    "/api/auth/verify-registration",
     "/api/auth/login",
     "/api/auth/recover",
     "/api/recover",
@@ -171,21 +173,55 @@ def _register_middleware(app: Flask) -> None:
         from .services import terms as terms_service
         from .web import GATED_PAGES
 
+        user = current_user()
         if request.path in GATED_PAGES:
-            if current_user() is None:
+            if user is None:
                 target = request.full_path.rstrip("?")
                 return redirect("/login?next=" + quote(target, safe=""))
+            if request.path != "/payment" and user["user_table"] == "students" and not user["is_admin"] and user.get("payment_status") != "paid":
+                trial = db.query_one(
+                    "SELECT ends_at FROM trial_access WHERE user_id=%s AND status='active' AND ends_at>now()",
+                    (user["id"],),
+                )
+                if not trial:
+                    return redirect("/payment?reason=trial_expired")
             return None
 
-        if request.path.startswith("/api/") and request.path not in TERMS_EXEMPT:
-            user = current_user()
-            # A first-login account must finish its set-up first.
-            if user and not user["must_reset_password"] and not terms_service.has_accepted(user):
-                return jsonify({
-                    "success": False,
-                    "message": "Please read and accept the terms of use to continue.",
-                    "code": "terms_required",
-                }), 403
+        if request.path.startswith("/api/"):
+            # Trial access is checked on every API request, not only at login,
+            # so an already-open session cannot outlive the 14-day trial.
+            trial_exempt = {
+                "/api/login", "/api/auth/login", "/api/auth/me",
+                "/api/auth/logout", "/api/auth/logout-all",
+                "/api/auth/register", "/api/auth/verify-registration",
+                "/api/auth/onboarding", "/api/auth/onboarding/terms",
+                "/api/auth/onboarding/profile", "/api/auth/onboarding/password",
+                "/api/auth/onboarding/complete", "/api/terms",
+                "/api/terms/accept", "/api/pay", "/api/feedback",
+                "/api/feedbacks", "/api/status", "/api/health", "/health",
+            }
+            if request.path not in trial_exempt and not request.path.startswith("/api/auth/onboarding/"):
+                if user and user["user_table"] == "students" and not user["is_admin"] and user.get("payment_status") != "paid":
+                    trial = db.query_one(
+                        "SELECT ends_at FROM trial_access WHERE user_id=%s AND status='active' AND ends_at>now()",
+                        (user["id"],),
+                    )
+                    if not trial:
+                        return jsonify({
+                            "success": False,
+                            "message": "Your 14-day trial has ended. Open the payment page to continue.",
+                            "code": "trial_expired",
+                            "payment_url": "/payment",
+                        }), 402
+
+            if request.path not in TERMS_EXEMPT:
+                # A first-login account must finish its set-up first.
+                if user and not user["must_reset_password"] and not terms_service.has_accepted(user):
+                    return jsonify({
+                        "success": False,
+                        "message": "Please read and accept the terms of use to continue.",
+                        "code": "terms_required",
+                    }), 403
         return None
 
     @app.before_request
@@ -352,6 +388,9 @@ def _register_pages(app: Flask) -> None:
 
     pages = {
         "/login": "login.html",
+        "/register": "register.html",
+        "/tutor": "tutor.html",
+        "/verify-registration": "verify-registration.html",
         "/signin": "login.html",
         "/admin": "admin.html",
         "/console": "admin.html",

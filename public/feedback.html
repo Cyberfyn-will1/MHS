@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mengo-Hub | Feedback</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/app.css">\n    <style>body{background:#0b1220;color:#e8eefc}.feedback-page{min-height:100vh;display:grid;place-items:center;padding:24px}.feedback-card{width:min(100%,680px);padding:clamp(20px,4vw,34px);border:1px solid #34445f;border-radius:20px;background:#151f31;box-shadow:0 20px 60px #0005}.feedback-card input,.feedback-card select,.feedback-card textarea{width:100%;padding:11px;border:1px solid #3b4d68;border-radius:10px;background:#0d1728;color:#f5f8ff;font:inherit}.feedback-card label{display:block;margin:10px 0 6px}.feedback-card .form-group{margin:14px 0}.feedback-card textarea{resize:vertical}.feedback-card summary{cursor:pointer;color:#9fc3ff}.feedback-card .btn{border-radius:10px}</style>
 </head>
 <body>
     <div class="feedback-page">
@@ -22,20 +22,40 @@
             </div>
             <form id="feedbackForm" onsubmit="submitFeedback(event)">
                 <div class="form-group">
-                    <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" required autocomplete="off" />
+                    <label for="area">What are you reviewing?</label>
+                    <select id="area" name="area" required>
+                        <option value="Overall experience">Overall experience</option>
+                        <option value="Student dashboard">Student dashboard</option>
+                        <option value="Teacher dashboard">Teacher dashboard</option>
+                        <option value="Admin dashboard">Admin dashboard</option>
+                        <option value="Study summaries and quizzes">Study summaries and quizzes</option>
+                        <option value="Learning Tutor">Learning Tutor</option>
+                        <option value="Registration and login">Registration and login</option>
+                        <option value="Mobile experience">Mobile experience</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="off" value="willnewtgangster@gmail.com" placeholder="willnewtgangster@gmail.com" />
-                    <p class="login-note">If a different email is provided, feedback will also be saved in the system for admin review.</p>
+                    <label for="rating">Overall rating (optional)</label>
+                    <select id="rating" name="rating">
+                        <option value="">No rating</option>
+                        <option value="5">5 — Excellent</option><option value="4">4 — Good</option>
+                        <option value="3">3 — Fair</option><option value="2">2 — Poor</option>
+                        <option value="1">1 — Very poor</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label for="message">Message</label>
-                    <textarea id="message" name="message" rows="20" required></textarea>
+                    <label for="message">What worked, what was confusing, and what should change?</label>
+                    <textarea id="message" name="message" rows="8" maxlength="3500" required></textarea>
                 </div>
+                <details class="form-group">
+                    <summary>Optional contact details</summary>
+                    <label for="fullName">Name</label>
+                    <input type="text" id="fullName" name="fullName" maxlength="120" autocomplete="name">
+                    <label for="email">Email (only if you want a reply)</label>
+                    <input type="email" id="email" name="email" maxlength="160" autocomplete="email">
+                </details>
                 <button type="submit" class="btn btn-primary btn-full">Submit Feedback</button>
-            </form>
+            </form>     </form>
             <div id="feedbackNotification" class="notification hidden"></div>
             <button class="btn btn-text btn-full" onclick="window.location.href='/'">Back to Home</button>
         </div>

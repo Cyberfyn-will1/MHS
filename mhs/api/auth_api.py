@@ -19,7 +19,13 @@ Every response is JSON. Passwords are never echoed back and are never logged.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.message import EmailMessage
+import os
+import re
+import secrets
+import smtplib
+import ssl
 
 from flask import Blueprint, jsonify, request, make_response
 
@@ -42,6 +48,7 @@ from ..security import (
     clean_text,
     hash_password,
     hash_token,
+    new_token,
     is_same_origin,
     is_valid_username,
     password_problems,
@@ -50,6 +57,7 @@ from ..security import (
 )
 from ..services import audit
 from ..cache import get_cache
+from ..services.trials import trial_is_active, trial_days_remaining
 
 log = get_logger("mhs.api.auth")
 auth_api = Blueprint("auth_api", __name__)
@@ -143,6 +151,192 @@ def _onboarding_state(user_id: str) -> dict:
         )
         row = db.query_one("SELECT * FROM user_onboarding WHERE user_id = %s", (user_id,))
     return row or {}
+
+
+
+def _registration_age_allowed(date_of_birth: str, guardian_email: str | None,
+                              guardian_consent: bool) -> tuple[bool, str]:
+    """Require verified guardian approval for learners under 18."""
+    try:
+        born = date.fromisoformat(date_of_birth)
+    except (TypeError, ValueError):
+        return False, "Enter a valid date of birth."
+    today = date.today()
+    if born > today or born < date(1900, 1, 1):
+        return False, "Enter a valid date of birth."
+    age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    if age < 13:
+        return False, "Online self-registration is unavailable for children under 13."
+    if age < 18 and (not guardian_email or not guardian_consent):
+        return False, "A parent or guardian must provide an email address and approve registration."
+    return True, ""
+
+
+def _send_registration_email(recipient: str, subject: str, body: str) -> None:
+    """Send verification using explicitly configured SMTP; never log tokens."""
+    host = os.getenv("SMTP_HOST", "").strip()
+    username = os.getenv("SMTP_USERNAME", "").strip()
+    password = os.getenv("SMTP_PASSWORD", "")
+    sender = os.getenv("SMTP_FROM", username).strip()
+    port = int(os.getenv("SMTP_PORT", "587"))
+    if not all((host, username, password, sender)):
+        raise RuntimeError("Registration email delivery is not configured.")
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = sender
+    message["To"] = recipient
+    message.set_content(body)
+    context = ssl.create_default_context()
+    with smtplib.SMTP(host, port, timeout=15) as server:
+        server.ehlo()
+        if os.getenv("SMTP_USE_TLS", "true").lower() in {"1", "true", "yes", "on"}:
+            server.starttls(context=context)
+            server.ehlo()
+        server.login(username, password)
+        server.send_message(message)
+
+
+@auth_api.route("/api/auth/register", methods=["POST"])
+def register_student():
+    """Create a pending student registration; activate only after email checks."""
+    if not is_same_origin(request):
+        return jsonify({"success": False, "message": "Cross-site registration blocked"}), 403
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "message": "Invalid request"}), 400
+
+    full_name = clean_text(data.get("full_name"), 100)
+    email = clean_text(data.get("email"), 254).lower()
+    password = data.get("password")
+    dob = clean_text(data.get("date_of_birth"), 10)
+    guardian_email = clean_text(data.get("guardian_email"), 254).lower() or None
+    guardian_consent = data.get("guardian_consent") is True
+    if not full_name or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        return jsonify({"success": False, "message": "Enter your name and a valid email address."}), 400
+    if not isinstance(password, str) or len(password) > MAX_PASSWORD_LENGTH:
+        return jsonify({"success": False, "message": "Enter a valid password."}), 400
+    problems = password_problems(password, email.split("@", 1)[0], full_name)
+    if problems:
+        return jsonify({"success": False, "message": " ".join(problems)}), 400
+    if data.get("terms_accepted") is not True:
+        return jsonify({"success": False, "message": "Accept the terms to continue."}), 400
+    if guardian_email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", guardian_email):
+        return jsonify({"success": False, "message": "Enter a valid guardian email."}), 400
+    age_ok, age_message = _registration_age_allowed(dob, guardian_email, guardian_consent)
+    if not age_ok:
+        return jsonify({"success": False, "message": age_message}), 400
+    if guardian_email == email:
+        return jsonify({"success": False, "message": "Use a different email for the parent or guardian."}), 400
+
+    ip = client_ip(request)
+    allowed, retry = get_cache().hit(f"registration:ip:{ip}", 5, 3600)
+    if not allowed:
+        response = jsonify({"success": False, "message": "Too many registration attempts. Try again later."})
+        response.headers["Retry-After"] = str(retry)
+        return response, 429
+
+    exists = db.query_one(
+        "SELECT 1 FROM students WHERE lower(email)=lower(%s) UNION ALL "
+        "SELECT 1 FROM teachers WHERE lower(email)=lower(%s) LIMIT 1",
+        (email, email),
+    )
+    if exists or db.query_one("SELECT 1 FROM pending_registrations WHERE lower(email)=lower(%s)", (email,)):
+        return jsonify({"success": False, "message": "An account or pending registration already uses that email."}), 409
+
+    try:
+        base_username = re.sub(r"[^a-z0-9._-]", "", email.split("@", 1)[0].lower())[:24] or "learner"
+        username = f"{base_username}{secrets.randbelow(9000) + 1000}"
+        email_token = new_token(32)
+        guardian_token = new_token(32) if guardian_email else None
+        pending = db.execute_returning(
+            """
+            INSERT INTO pending_registrations
+                (email, username, fullname, password_hash, date_of_birth, guardian_email,
+                 email_token_hash, guardian_token_hash, expires_at)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,now()+interval '24 hours')
+            RETURNING id
+            """,
+            (email, username, full_name, hash_password(password), dob, guardian_email,
+             hash_token(email_token), hash_token(guardian_token) if guardian_token else None),
+        )
+        if not pending:
+            raise RuntimeError("Could not create pending registration.")
+        base_url = os.getenv("PUBLIC_BASE_URL", request.url_root.rstrip("/")).rstrip("/")
+        verify_url = f"{base_url}/verify-registration?kind=email&token={email_token}"
+        _send_registration_email(
+            email, "Verify your Mengo Hub learner account",
+            f"Hello {full_name},\n\nVerify your email to continue registration:\n{verify_url}\n\nThis link expires in 24 hours. If you did not request this, ignore this email."
+        )
+        if guardian_email and guardian_token:
+            guardian_url = f"{base_url}/verify-registration?kind=guardian&token={guardian_token}"
+            _send_registration_email(
+                guardian_email, "Parent/guardian approval for Mengo Hub",
+                f"A learner has requested an account on Mengo Hub. Review and approve by opening this link:\n{guardian_url}\n\nThis link expires in 24 hours. If you did not expect this request, ignore this email."
+            )
+        return jsonify({
+            "success": True,
+            "pending": True,
+            "message": "Check your email to verify your address. A parent or guardian must also approve if required."
+        }), 202
+    except Exception as exc:
+        if 'pending' in locals() and pending:
+            db.execute("DELETE FROM pending_registrations WHERE id=%s", (pending["id"],))
+        log.error("Registration delivery failed: %s", type(exc).__name__)
+        return jsonify({"success": False, "message": "Registration email could not be sent. Please try again later."}), 503
+
+
+@auth_api.route("/api/auth/verify-registration", methods=["POST"])
+def verify_registration():
+    """Consume a verification link and activate the learner after required approvals."""
+    if not is_same_origin(request):
+        return jsonify({"success": False, "message": "Cross-site verification blocked"}), 403
+    data = request.get_json(silent=True) or {}
+    token = data.get("token", "")
+    kind = data.get("kind", "")
+    if kind not in {"email", "guardian"} or not isinstance(token, str) or len(token) < 32:
+        return jsonify({"success": False, "message": "Invalid verification link."}), 400
+    column = "email_token_hash" if kind == "email" else "guardian_token_hash"
+    verified_column = "email_verified_at" if kind == "email" else "guardian_verified_at"
+    pending = db.query_one(
+        f"SELECT * FROM pending_registrations WHERE {column}=%s AND expires_at>now()",
+        (hash_token(token),),
+    )
+    if not pending:
+        return jsonify({"success": False, "message": "This verification link is invalid or expired."}), 400
+    db.execute(
+        f"UPDATE pending_registrations SET {verified_column}=COALESCE({verified_column},now()) WHERE id=%s",
+        (pending["id"],),
+    )
+    pending = db.query_one("SELECT * FROM pending_registrations WHERE id=%s", (pending["id"],))
+    if not pending or not pending.get("email_verified_at"):
+        return jsonify({"success": True, "verified": True, "message": "Email verified. Waiting for required approval."})
+    if pending.get("guardian_email") and not pending.get("guardian_verified_at"):
+        return jsonify({"success": True, "verified": True, "message": "Email verified. Waiting for parent/guardian approval."})
+
+    user_id = "R" + secrets.token_hex(4).upper()
+    with db.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO students
+                    (id, username, password, fullname, email, role, is_admin,
+                     payment_status, date_of_birth, is_active, must_reset_password,
+                     createdat, updatedat)
+                VALUES (%s,%s,%s,%s,%s,'student',0,'unpaid',%s,true,0,now(),now())
+                """,
+                (user_id, pending["username"], pending["password_hash"], pending["fullname"],
+                 pending["email"], pending["date_of_birth"]),
+            )
+            cur.execute(
+                "INSERT INTO trial_access (user_id, starts_at, ends_at, status) "
+                "VALUES (%s, now(), now()+interval '14 days', 'active')",
+                (user_id,),
+            )
+            cur.execute("DELETE FROM pending_registrations WHERE id=%s", (pending["id"],))
+    audit.record(user_id, pending["username"], "public_registration", "students", "14-day trial")
+    return jsonify({"success": True, "verified": True, "registered": True,
+                    "username": pending["username"],
+                    "message": "Your account is ready. Sign in with username " + pending["username"] + "."})
 
 
 # ---------------------------------------------------------------------------
@@ -263,7 +457,14 @@ def login():
         "session": tokens,
     }
 
-    if row.get("payment_status") != "paid" and not row.get("is_admin"):
+    trial = db.query_one(
+        "SELECT ends_at FROM trial_access WHERE user_id=%s AND status='active'",
+        (row["id"],),
+    ) if not row.get("is_admin") else None
+    if trial and trial_is_active(trial.get("ends_at")):
+        payload["trial_active"] = True
+        payload["trial_days_remaining"] = trial_days_remaining(trial.get("ends_at"))
+    elif row.get("payment_status") != "paid" and not row.get("is_admin"):
         payload["payment_required"] = True
 
     response = make_response(jsonify(payload), 200)

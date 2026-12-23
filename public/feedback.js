@@ -1,48 +1,34 @@
 async function submitFeedback(event) {
     event.preventDefault();
-
+    const form = document.getElementById('feedbackForm');
+    const area = document.getElementById('area').value;
+    const rating = document.getElementById('rating').value;
+    const message = document.getElementById('message').value.trim();
     const fullName = document.getElementById('fullName').value.trim();
     const email = document.getElementById('email').value.trim();
-    const message = document.getElementById('message').value.trim();
-    const user = JSON.parse(sessionStorage.getItem('user') || 'null');
-
-    if (!fullName || !message) {
-        showNotification('Please enter your name and message.', 'error');
-        return;
-    }
-
+    if (!message) return showNotification('Please describe your experience.', 'error');
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
         const response = await fetch('/api/feedback', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                user_id: user?.id || null,
-                user_type: sessionStorage.getItem('role') || null,
-                fullName,
-                email,
-                message
-            })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({fullName, email, rating: rating || null, message: '[' + area + '] ' + message})
         });
-
         const data = await response.json();
-        if (data.success) {
-            showNotification('Thank you! Your feedback has been submitted.', 'success');
-            document.getElementById('feedbackForm').reset();
-        } else {
-            showNotification(data.message || 'Could not submit feedback.', 'error');
-        }
+        if (!response.ok || !data.success) throw new Error(data.message || 'Could not submit feedback.');
+        showNotification('Thank you. Your feedback has been submitted for review.', 'success');
+        form.reset();
     } catch (error) {
-        console.error('Feedback submission error:', error);
-        showNotification('Submission failed. Please try again later.', 'error');
+        showNotification(error.message || 'Submission failed. Please try again later.', 'error');
+    } finally {
+        button.disabled = false;
     }
 }
-
 function showNotification(message, type = 'info') {
     const notif = document.getElementById('feedbackNotification');
     notif.textContent = message;
-    notif.className = `notification ${type}`;
+    notif.className = 'notification ' + type;
     notif.classList.remove('hidden');
-    setTimeout(() => notif.classList.add('hidden'), 4000);
+    setTimeout(() => notif.classList.add('hidden'), 5000);
 }

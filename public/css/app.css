@@ -598,3 +598,18 @@ html[data-theme="dark"] .side-link[aria-current="page"] { background: #16203a; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+
+/* Phase 2 shared dashboard navigation */
+.side-more { display: grid; gap: 3px; }
+.side-more-toggle { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.side-more-toggle .more-chevron { width: 14px; height: 14px; margin-left: auto; transition: transform .15s ease; }
+.side-more-toggle[aria-expanded="true"] .more-chevron { transform: rotate(180deg); }
+.side-more-menu { display: grid; gap: 3px; padding: 3px 0 5px 12px; border-left: 1px solid var(--line); margin-left: 18px; }
+.side-more-menu .side-link { font-size: 13px; padding: 7px 9px; }
+.side-more-menu .side-link:not(:has(svg)) { padding-left: 36px; }
+.side-more-toggle:focus-visible, .side-more-menu a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .side-more { flex: none; }
+  .side-more-menu { position: absolute; z-index: 20; margin: 42px 0 0; padding: 8px; min-width: 180px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+}

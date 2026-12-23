@@ -10,6 +10,7 @@ from .dashboard_api import dashboard_api
 from .quiz_api import quiz_api
 from .study_api import study_api
 from .terms_api import terms_api
+from .tutor_api import tutor_api
 from .wellbeing_api import wellbeing_api
 
 from ..web import web
@@ -23,6 +24,7 @@ ALL_BLUEPRINTS = (
     quiz_api,
     study_api,
     terms_api,
+    tutor_api,
     ai_api,
     wellbeing_api,
 )

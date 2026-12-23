@@ -19,6 +19,15 @@
 
   if (!cardsEl) return;
 
+  var trialBadge = document.querySelector('[data-trial-badge]');
+  try {
+    var trialState = JSON.parse(sessionStorage.getItem('mhs_trial') || 'null');
+    if (trialBadge && trialState && trialState.active) {
+      trialBadge.textContent = 'Trial · ' + trialState.days + ' day' + (trialState.days === 1 ? '' : 's') + ' left';
+      trialBadge.hidden = false;
+    }
+  } catch (error) { /* Invalid session-only UI state is ignored. */ }
+
   function show(message, tone) {
     if (!alertBox) return;
     alertBox.textContent = message;
@@ -250,6 +259,29 @@
     show('Up to date.', 'info');
     setTimeout(function () { if (alertBox) alertBox.hidden = true; }, 1600);
   });
+
+  var moreToggle = document.querySelector('[data-more-toggle]');
+  var moreMenu = document.getElementById('moreNavigation');
+  if (moreToggle && moreMenu) {
+    moreToggle.addEventListener('click', function () {
+      var expanded = moreToggle.getAttribute('aria-expanded') === 'true';
+      moreToggle.setAttribute('aria-expanded', String(!expanded));
+      moreMenu.hidden = expanded;
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !moreMenu.hidden) {
+        moreMenu.hidden = true;
+        moreToggle.setAttribute('aria-expanded', 'false');
+        moreToggle.focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.side-more')) {
+        moreMenu.hidden = true;
+        moreToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
