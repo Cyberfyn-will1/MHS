@@ -63,6 +63,50 @@
         "tests/test_production.py"
       ],
       "status": "queued"
+    },
+    {
+      "id": "mhs-registration-hardening-001",
+      "title": "Harden and verify public learner registration",
+      "description": "Review the public registration and 14-day trial implementation against the real Supabase PostgreSQL schema and deployment configuration. Add integration tests for duplicate emails, expired tokens, one-time verification, parent/guardian approval, trial activation/expiry, CSRF/origin protection and SMTP failure cleanup. Verify the migration applies cleanly and is idempotent. Do not enable public registration in production until SMTP is configured and end-to-end tests pass. Never create fake or publicly shared passwords.",
+      "context_files": [
+        "mhs/api/auth_api.py",
+        "mhs/services/trials.py",
+        "migrations/009_public_registration.sql",
+        "public/register.html",
+        "public/js/register.js",
+        "tests/test_public_registration.py",
+        "docs/REGISTRATION_AND_TUTOR_SETUP.md"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-tutor-adaptive-001",
+      "title": "Build the curriculum-grounded interactive tutor",
+      "description": "Extend the initial Learning Tutor into a complete topic-learning journey. Ground lessons only in verified MHS/NCDC curriculum summaries. Add staged explanation, one-question-at-a-time active recall, adaptive practice, answer feedback, foundation/practice/mastery milestones, learner-owned progress and teacher review. Use the existing offline GGUF service when available and an optional provider adapter for online AI only when configured; retain a useful non-AI offline path. Add rate limits, prompt-injection resistance, age-appropriate safeguards, accessible UI and integration tests. Never invent curriculum content or expose another learner's data.",
+      "context_files": [
+        "mhs/api/tutor_api.py",
+        "mhs/services/ai_local.py",
+        "mhs/services/curriculum.py",
+        "public/tutor.html",
+        "public/js/tutor.js",
+        "migrations/009_public_registration.sql",
+        "tests/test_public_registration.py"
+      ],
+      "status": "queued"
+    },
+    {
+      "id": "mhs-demo-feedback-001",
+      "title": "Prepare a safe friend-and-teacher testing environment",
+      "description": "After isolated test database availability is confirmed, create synthetic demo accounts for learner and staff roles with rotated temporary passwords, test complete role journeys, and implement a short feedback form with moderation and privacy safeguards. Do not seed production with demo accounts, publish credentials, or use real learner personal data. Document the test URLs and account reset procedure.",
+      "context_files": [
+        "mhs/api/admin_api.py",
+        "mhs/api/auth_api.py",
+        "public/feedback.html",
+        "public/admin.html",
+        "tests/test_production.py",
+        "docs/REGISTRATION_AND_TUTOR_SETUP.md"
+      ],
+      "status": "queued"
     }
   ]
 }
