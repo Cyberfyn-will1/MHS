@@ -37,7 +37,7 @@ import uuid
 import pytest
 
 from mhs import create_app, db
-from mhs.api import auth_api as auth_api_module
+import importlib\nauth_api_module = importlib.import_module('mhs.api.auth_api')
 
 
 @pytest.fixture(scope="module")
@@ -111,6 +111,13 @@ def test_adult_registration_activates_trial_only_after_email_verification(
     payload = login.get_json()
     assert payload["trial_active"] is True
     assert payload["trial_days_remaining"] >= 13
+    accepted_terms = registration_client.post("/api/terms/accept", json={"agree": True})
+    assert accepted_terms.status_code == 200
+    db.execute("UPDATE trial_access SET ends_at=now()-interval '1 minute' WHERE user_id=%s",
+               (row["id"],))
+    expired = registration_client.get("/api/study/subjects")
+    assert expired.status_code == 402
+    assert expired.get_json()["code"] == "trial_expired"
     _cleanup_registered_user(username)
 
 
