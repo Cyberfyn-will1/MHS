@@ -18,6 +18,8 @@ QUEUE = ROOT / "tools" / "willy-dev" / "tasks.json"
 MAX_CONTEXT_BYTES = 90_000
 MAX_FILE_BYTES = 50_000
 MAX_TOTAL_CHANGE_BYTES = 100_000
+MAX_COMPLETION_TOKENS = 10_000
+DEFAULT_COMPLETION_TOKENS = 10_000
 ALLOWED_PREFIXES = ("mhs/", "tests/", "public/", "templates/", "docs/", "scripts/", "data/learning-resources/")
 DENIED_PARTS = {".env", ".git", ".github", "__pycache__", "certs", "logs", "secrets", "credentials", "node_modules", ".venv"}
 DENIED_SUFFIXES = (".key", ".pem", ".crt", ".p12", ".pfx", ".db", ".sqlite", ".log", ".out", ".dump", ".sql.gz")
@@ -103,6 +105,19 @@ def read_context(paths: list[str]) -> dict[str, str]:
     return result
 
 
+def completion_token_limit(raw: str | None) -> int:
+    """Return a safe output-token ceiling, capped at 10k."""
+    if raw is None or not raw.strip():
+        return DEFAULT_COMPLETION_TOKENS
+    try:
+        requested = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise AgentError("WILLY_DEV_MAX_TOKENS must be an integer.") from exc
+    if requested < 1:
+        raise AgentError("WILLY_DEV_MAX_TOKENS must be greater than zero.")
+    return min(requested, MAX_COMPLETION_TOKENS)
+
+
 def provider_request(task: dict[str, Any], context: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
     base = os.getenv("FREELLMAPI_BASE_URL", "").strip().rstrip("/")
     key = os.getenv("FREELLMAPI_API_KEY", "").strip()
@@ -137,7 +152,7 @@ def provider_request(task: dict[str, Any], context: dict[str, str]) -> tuple[dic
         "messages": [{"role": "system", "content": system},
                      {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)}],
         "temperature": 0.1,
-        "max_tokens": min(int(os.getenv("WILLY_DEV_MAX_TOKENS", "3000")), 4000),
+        "max_tokens": completion_token_limit(os.getenv("WILLY_DEV_MAX_TOKENS")),
     }).encode("utf-8")
     req = urllib.request.Request(base + "/chat/completions", data=body, method="POST", headers={
         "Authorization": "Bearer " + key, "Content-Type": "application/json", "Accept": "application/json"
