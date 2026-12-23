@@ -33,3 +33,20 @@ def test_empty_queue_is_a_noop(tmp_path, monkeypatch):
     queue.write_text(json.dumps({"tasks": []}), encoding="utf-8")
     monkeypatch.setattr(agent, "QUEUE", queue)
     assert agent.load_task() is None
+
+
+@pytest.mark.parametrize("raw, expected", [
+    (None, 10_000),
+    ("", 10_000),
+    ("2500", 2500),
+    ("10000", 10_000),
+    ("12000", 10_000),
+])
+def test_completion_token_limit(raw, expected):
+    assert agent.completion_token_limit(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["0", "-1", "many"])
+def test_completion_token_limit_rejects_invalid_values(raw):
+    with pytest.raises(agent.AgentError):
+        agent.completion_token_limit(raw)

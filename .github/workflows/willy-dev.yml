@@ -37,7 +37,7 @@ jobs:
       FREELLMAPI_BASE_URL: ${{ vars.FREELLMAPI_BASE_URL }}
       FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
       FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto' }}
-      WILLY_DEV_MAX_TOKENS: "3000"
+      WILLY_DEV_MAX_TOKENS: "10000"
       MHS_ENV: test
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/mhs_ci
       SECRET_KEY: ci-only-secret-key-not-for-production-0123456789
