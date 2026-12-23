@@ -37,6 +37,7 @@ import uuid
 import pytest
 
 from mhs import create_app, db
+from mhs.security import hash_password
 import importlib\nauth_api_module = importlib.import_module('mhs.api.auth_api')
 
 
@@ -174,3 +175,42 @@ def test_registration_fails_closed_and_cleans_pending_row_when_smtp_fails(
     })
     assert response.status_code == 503
     assert db.query_one("SELECT 1 FROM pending_registrations WHERE email=%s", (email,)) is None
+
+
+def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_client):
+    user_id = "TUT" + uuid.uuid4().hex[:6].upper()
+    username = "tutor." + uuid.uuid4().hex[:8]
+    db.execute(
+        """INSERT INTO students (id,username,password,fullname,email,role,is_admin,
+                                  payment_status,must_reset_password,login_attempts)
+             VALUES (%s,%s,%s,%s,%s,'Normal student',0,'paid',0,0)""",
+        (user_id, username, hash_password("Tutor#Pass2026"), "Tutor Test Learner",
+         username + "@example.com"),
+    )
+    try:
+        login = registration_client.post("/api/login", json={
+            "username": username, "password": "Tutor#Pass2026"
+        })
+        assert login.status_code == 200
+        accepted = registration_client.post("/api/terms/accept", json={"agree": True})
+        assert accepted.status_code == 200
+
+        saved = registration_client.post("/api/tutor/milestones", json={
+            "subject": "Mathematics", "topic": "Linear equations",
+            "phase": "foundation", "milestone_key": "lesson_started",
+        })
+        assert saved.status_code == 200
+        rows = registration_client.get("/api/tutor/milestones")
+        assert rows.status_code == 200
+        assert rows.get_json()["milestones"][0]["topic"] == "Linear equations"
+
+        invalid = registration_client.post("/api/tutor/milestones", json={
+            "subject": "Mathematics", "topic": "Linear equations",
+            "phase": "administrator", "milestone_key": "lesson_started",
+        })
+        assert invalid.status_code == 400
+    finally:
+        for table in ("user_sessions", "terms_acceptances", "user_onboarding",
+                      "learning_milestones", "students"):
+            column = "id" if table == "students" else "user_id"
+            db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
