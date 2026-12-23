@@ -7,7 +7,7 @@
 - **Database:** PostgreSQL hosted by the connected Supabase project `mhs-staging` (EU West), with ordered SQL migrations in `migrations/`; the Vercel app currently uses this database.
 - **Cache:** Redis is optional; an in-process fallback is available.
 - **Frontend:** Static browser pages and assets in `public/`, plus Jinja templates in `templates/`.
-- **Study content:** Curriculum files in `data/curriculum/`; the README documents 49 subjects and 222 topics.
+- **Study content:** Curriculum files in `data/curriculum/`; current snapshot contains 49 subjects and 222 topics. Structural coverage audit and verified-resource catalogue service are available; NCDC source mapping and resource curation remain incomplete.
 - **Tests:** `tests/test_production.py`, run through pytest.
 
 ## Main code areas
