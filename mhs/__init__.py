@@ -44,6 +44,7 @@ log = get_logger("mhs.app")
 CSRF_EXEMPT = {
     "/api/login",
     "/api/auth/register",
+    "/api/auth/verify-registration",
     "/api/auth/login",
     "/api/auth/recover",
     "/api/recover",
