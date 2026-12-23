@@ -19,6 +19,15 @@
 
   if (!cardsEl) return;
 
+  var trialBadge = document.querySelector('[data-trial-badge]');
+  try {
+    var trialState = JSON.parse(sessionStorage.getItem('mhs_trial') || 'null');
+    if (trialBadge && trialState && trialState.active) {
+      trialBadge.textContent = 'Trial · ' + trialState.days + ' day' + (trialState.days === 1 ? '' : 's') + ' left';
+      trialBadge.hidden = false;
+    }
+  } catch (error) { /* Invalid session-only UI state is ignored. */ }
+
   function show(message, tone) {
     if (!alertBox) return;
     alertBox.textContent = message;
