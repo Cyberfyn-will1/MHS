@@ -110,9 +110,13 @@ def test_adult_registration_activates_trial_only_after_email_verification(
     })
     assert login.status_code == 200
     payload = login.get_json()
+    headers = {
+        "X-Session-Token": payload["session"]["session_token"],
+        "X-CSRF-Token": payload["session"]["csrf_token"],
+    }
     assert payload["trial_active"] is True
     assert payload["trial_days_remaining"] >= 13
-    accepted_terms = registration_client.post("/api/terms/accept", json={"agree": True})
+    accepted_terms = registration_client.post("/api/terms/accept", headers=headers, json={"agree": True})
     assert accepted_terms.status_code == 200
     db.execute("UPDATE trial_access SET ends_at=now()-interval '1 minute' WHERE user_id=%s",
                (row["id"],))
@@ -192,10 +196,15 @@ def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_clie
             "username": username, "password": "Tutor#Pass2026"
         })
         assert login.status_code == 200
-        accepted = registration_client.post("/api/terms/accept", json={"agree": True})
+        login_payload = login.get_json()
+        headers = {
+            "X-Session-Token": login_payload["session"]["session_token"],
+            "X-CSRF-Token": login_payload["session"]["csrf_token"],
+        }
+        accepted = registration_client.post("/api/terms/accept", headers=headers, json={"agree": True})
         assert accepted.status_code == 200
 
-        saved = registration_client.post("/api/tutor/milestones", json={
+        saved = registration_client.post("/api/tutor/milestones", headers=headers, json={
             "subject": "Mathematics", "topic": "Linear equations",
             "phase": "foundation", "milestone_key": "lesson_started",
         })
@@ -204,7 +213,7 @@ def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_clie
         assert rows.status_code == 200
         assert rows.get_json()["milestones"][0]["topic"] == "Linear equations"
 
-        invalid = registration_client.post("/api/tutor/milestones", json={
+        invalid = registration_client.post("/api/tutor/milestones", headers=headers, json={
             "subject": "Mathematics", "topic": "Linear equations",
             "phase": "administrator", "milestone_key": "lesson_started",
         })
