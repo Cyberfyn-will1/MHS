@@ -210,9 +210,18 @@ def _send_registration_email(recipient: str, subject: str, body: str) -> None:
     username = os.getenv("SMTP_USERNAME", "").strip()
     password = os.getenv("SMTP_PASSWORD", "")
     sender = os.getenv("SMTP_FROM", username).strip()
-    port = int(os.getenv("SMTP_PORT", "587"))
     if not all((host, username, password, sender)):
         raise RuntimeError("Registration email delivery is not configured.")
+    try:
+        port = int(os.getenv("SMTP_PORT", "587").strip())
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("SMTP port must be a valid integer.") from exc
+    if not 1 <= port <= 65535:
+        raise RuntimeError("SMTP port must be between 1 and 65535.")
+    tls_value = os.getenv("SMTP_USE_TLS", "true").strip().lower()
+    if tls_value not in {"1", "true", "yes", "on", "0", "false", "no", "off"}:
+        raise RuntimeError("SMTP_USE_TLS must be a recognised boolean value.")
+    use_tls = tls_value in {"1", "true", "yes", "on"}
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = sender
@@ -221,7 +230,7 @@ def _send_registration_email(recipient: str, subject: str, body: str) -> None:
     context = ssl.create_default_context()
     with smtplib.SMTP(host, port, timeout=15) as server:
         server.ehlo()
-        if os.getenv("SMTP_USE_TLS", "true").lower() in {"1", "true", "yes", "on"}:
+        if use_tls:
             server.starttls(context=context)
             server.ehlo()
         server.login(username, password)
