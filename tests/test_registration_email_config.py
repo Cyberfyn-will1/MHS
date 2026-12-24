@@ -1,8 +1,10 @@
 """Registration email provider configuration tests; no live email is sent."""
 
+import importlib
+
 import pytest
 
-from mhs.api import auth_api
+auth_api = importlib.import_module("mhs.api.auth_api")
 
 
 def _clear_email_environment(monkeypatch):
