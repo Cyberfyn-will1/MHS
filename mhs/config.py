@@ -138,6 +138,16 @@ class Config:
             problems.append(
                 "DATABASE_URL is missing. Set it to the PostgreSQL connection URL in .env"
             )
+        if cls.DB_POOL_MIN < 0:
+            problems.append("DB_POOL_MIN must be zero or greater")
+        if cls.DB_POOL_MAX < 1:
+            problems.append("DB_POOL_MAX must be at least 1")
+        elif cls.DB_POOL_MIN > cls.DB_POOL_MAX:
+            problems.append("DB_POOL_MIN cannot exceed DB_POOL_MAX")
+        if cls.DB_POOL_WAIT_SECONDS < 1:
+            problems.append("DB_POOL_WAIT_SECONDS must be at least 1")
+        if cls.DB_STATEMENT_TIMEOUT_MS < 1:
+            problems.append("DB_STATEMENT_TIMEOUT_MS must be at least 1")
         if not cls.ADMIN_PASSWORD:
             problems.append("ADMIN_PASSWORD is missing. Add it to .env")
         if problems:
