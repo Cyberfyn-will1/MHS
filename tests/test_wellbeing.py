@@ -11,11 +11,13 @@ def test_wind_down_begins_at_2240_kampala():
     assert "10:40 PM" in state["message"]
 
 
-def test_portal_closes_at_2310_and_reopens_at_0530():
+def test_portal_closes_at_2310_and_reopens_at_0400():
     closed = wellbeing.status(datetime(2026, 12, 25, 23, 10))
     assert closed["phase"] == "closed"
-    assert closed["reopen_at"].startswith("2026-12-26T05:30:00")
-    open_again = wellbeing.status(datetime(2026, 12, 26, 5, 30))
+    assert closed["reopen_at"].startswith("2026-12-26T04:00:00")
+    still_closed = wellbeing.status(datetime(2026, 12, 26, 3, 59))
+    assert still_closed["phase"] == "closed"
+    open_again = wellbeing.status(datetime(2026, 12, 26, 4, 0))
     assert open_again["phase"] == "open"
 
 
