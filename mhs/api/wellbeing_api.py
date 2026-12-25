@@ -5,7 +5,7 @@ Author : Newton Paul
 Project: Mengo Hub School (MHS)
 Created: 2026-12-09
 Purpose: Give every signed-in page the current school-day phase, so the page can
-         show the 10:30 PM reminder and the 11:10 PM close without guessing the
+         show the 10:40 PM reminder and the 11:10 PM close without guessing the
          time from the browser clock.
 """
 
