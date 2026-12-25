@@ -468,11 +468,11 @@ def test_wellbeing_status_closes_the_portal_at_2330(monkeypatch):
     monkeypatch.setenv("CURFEW_ENABLED", "1")
     closed = wellbeing.status(NIGHT)
     assert closed["phase"] == "closed"
-    assert "5:30 AM" in closed["message"]
-    assert closed["reopen_at"].endswith("05:30:00")
+    assert "4:00 AM" in closed["message"]
+    assert closed["reopen_at"].endswith("04:00:00")
     assert wellbeing.status(datetime(2026, 12, 14, 23, 0))["phase"] == "wind_down"
     assert wellbeing.status(datetime(2026, 12, 14, 12, 0))["phase"] == "open"
-    assert wellbeing.status(datetime(2026, 12, 14, 4, 0))["phase"] == "closed"
+    assert wellbeing.status(datetime(2026, 12, 14, 3, 59))["phase"] == "closed"
     monkeypatch.setenv("CURFEW_ENABLED", "0")
     assert wellbeing.status(NIGHT)["phase"] == "open"
 
