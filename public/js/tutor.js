@@ -62,13 +62,20 @@ function updateTopicTranscript(){
  currentTopicSummary=topic;
  syncPodcastText();
 }
+async function recordLessonStarted(){
+ const subject=selectedText(subjectSelect),topic=selectedText(topicSelect);
+ if(!subject||!topic)return;
+ try{await api('/api/tutor/milestones',{method:'POST',body:JSON.stringify({subject,topic,phase:'foundation',milestone_key:'lesson_started'})});await refresh();}catch(e){/* Progress recording must not block studying. */}
+}
+function applyLearnerClass(){
+ try{const user=JSON.parse(sessionStorage.getItem('mhs_user')||'null');const value=String(user?.class||'').toUpperCase();if(/^S[1-6]$/.test(value))classSelect.value=value;}catch(e){}
+}
 async function loadSubjects(){subjectSelect.innerHTML='<option value="">Loading subjects…</option>';try{const data=await api('/api/study/subjects?class='+encodeURIComponent(classSelect.value));subjectSelect.innerHTML=(data.subjects||[]).map(s=>'<option value="'+String(s.slug).replace(/[^a-z0-9-]/gi,'')+'">'+String(s.name).replace(/[&<>"]/g,'')+'</option>').join('');await loadTopics();}catch(e){subjectSelect.innerHTML='<option value="">Subjects unavailable</option>';answer.textContent=e.message;syncPodcastText();}}
 async function loadTopics(){const slug=subjectSelect.value;if(!slug){topicSelect.innerHTML='<option value="">Choose a subject</option>';currentTopicSummary='';syncPodcastText();return;}topicSelect.innerHTML='<option value="">Loading topics…</option>';try{const data=await api('/api/study/subject/'+encodeURIComponent(slug)+'?class='+encodeURIComponent(classSelect.value));topicSelect.innerHTML=(data.subject.topics||[]).map(t=>'<option value="'+String(t.id).replace(/[^a-z0-9-]/gi,'')+'" data-summary="'+String(t.summary||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">'+String(t.title).replace(/[&<>"]/g,'')+'</option>').join('');currentTopicSummary=topicSelect.options[topicSelect.selectedIndex]?.dataset?.summary||'';syncPodcastText();}catch(e){topicSelect.innerHTML='<option value="">Topics unavailable</option>';answer.textContent=e.message;syncPodcastText();}}
 async function refresh(){try{const data=await api('/api/tutor/milestones');const items=data.milestones||[];['foundation','practice','mastery'].forEach(phase=>{const el=document.getElementById(phase);el.classList.toggle('done',items.some(item=>item.phase===phase));});document.getElementById('progress').textContent=items.length+' learning milestone(s) recorded.';}catch(e){document.getElementById('progress').textContent='Sign in to load your private learning progress.';}}
-classSelect.addEventListener('change',loadSubjects);subjectSelect.addEventListener('change',loadTopics);topicSelect.addEventListener('change',updateTopicTranscript);
+classSelect.addEventListener('change',loadSubjects);subjectSelect.addEventListener('change',loadTopics);topicSelect.addEventListener('change',()=>{updateTopicTranscript();recordLessonStarted();});
 form.addEventListener('submit',async e=>{e.preventDefault();answer.textContent='Tutor is preparing an explanation…';syncPodcastText();try{const data=await api('/api/tutor/teach',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form).entries()))});answer.textContent=data.reply;syncPodcastText();}catch(err){if(err.code==='ai_unavailable'&&err.topic){currentTopicSummary=err.topic.summary||currentTopicSummary;answer.textContent='AI tutor unavailable — self-guided mode\n\n'+err.topic.title+'\n'+err.topic.summary+'\n\nKey points: '+(err.topic.keyPoints||[]).join(', ')+'\n\nRead the summary, explain it in your own words, then save a milestone when you understand it.';syncPodcastText();}else{answer.textContent=err.message;syncPodcastText();}}});
-document.getElementById('saveMilestone').addEventListener('click',async()=>{const base=values();if(!base.subject||!base.topic){answer.textContent='Choose a subject and topic first.';syncPodcastText();return;}try{await api('/api/tutor/milestones',{method:'POST',body:JSON.stringify({...base,phase:document.getElementById('phase').value,milestone_key:document.getElementById('milestone').value})});await refresh();answer.textContent='Milestone saved to your learning path.';syncPodcastText();}catch(e){answer.textContent=e.message;syncPodcastText();}});
 podcastPlay.addEventListener('click',playPodcast);podcastPause.addEventListener('click',pausePodcast);podcastStop.addEventListener('click',stopPodcast);
 if(speechSupported){loadVoices();speech.onvoiceschanged=loadVoices;podcastStatus.textContent='Browser speech is ready. Choose a topic, then press Play.';}else{setPodcastUnavailable();}
-loadSubjects();refresh();
+applyLearnerClass();loadSubjects();refresh();
 })();
