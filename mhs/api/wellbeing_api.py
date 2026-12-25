@@ -12,6 +12,7 @@ Purpose: Give every signed-in page the current school-day phase, so the page can
 from __future__ import annotations
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, jsonify, request
 
@@ -38,7 +39,7 @@ def wellbeing_status():
     if bypass and probe:
         try:
             moment = datetime.strptime(probe, "%H:%M")
-            moment = datetime.combine(datetime.now().date(), moment.time())
+            moment = datetime.combine(datetime.now(ZoneInfo("Africa/Kampala")).date(), moment.time(), tzinfo=ZoneInfo("Africa/Kampala"))
         except ValueError:
             moment = None
 
@@ -46,7 +47,7 @@ def wellbeing_status():
     return jsonify({
         "success": True,
         "authenticated": bool(user),
-        "server_time": datetime.now().isoformat(timespec="seconds"),
+        "server_time": datetime.now(ZoneInfo("Africa/Kampala")).isoformat(timespec="seconds"),
         **state,
         "bypass": bypass,
         "reminders": wellbeing.health_reminders(moment),
