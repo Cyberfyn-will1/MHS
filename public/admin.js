@@ -156,12 +156,7 @@ function setupMenuHandlers() {
         button.setAttribute('aria-expanded', String(!expanded));
         panel.hidden = expanded;
     });
-    document.querySelectorAll('[data-admin-theme]').forEach(button => {
-        button.addEventListener('click', () => {
-            document.documentElement.dataset.adminTheme = button.dataset.adminTheme;
-            localStorage.setItem('mhs-admin-theme', button.dataset.adminTheme);
-        });
-    });
+    // Theme switching is provided by the shared appearance control, not Settings.
     document.querySelector('[data-about-toggle]')?.addEventListener('click', () => {
         const about = document.getElementById('about-mss');
         about.hidden = !about.hidden;
