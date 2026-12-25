@@ -4,7 +4,7 @@ All schedule decisions use Africa/Kampala wall-clock time (EAT), independent
 of the UTC timezone used by hosted runtimes. Naive datetimes are interpreted
 as Kampala local time.
 
-Rules: 22:40 wind-down, 23:10 portal close, 05:30 reopening.
+Rules: 22:40 wind-down, 23:10 portal close, 04:00 reopening.
 Administrators with permission "system.configure" retain access.
 Set CURFEW_ENABLED=0 to disable the nightly close.
 """
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 KAMPALA = ZoneInfo("Africa/Kampala")
 WIND_DOWN = time(22, 40)
 CLOSED = time(23, 10)
-REOPEN = time(5, 30)
+REOPEN = time(4, 0)
 
 
 def enabled() -> bool:
@@ -66,7 +66,7 @@ def status(now: datetime | None = None) -> dict:
         return {
             "phase": "closed", "enabled": True,
             "message": "It is 11:10 PM. The portal is closed for the night. "
-                       "It opens again at 5:30 AM.",
+                       "It opens again at 4:00 AM.",
             "reopen_at": reopen.isoformat(),
             "minutes_left": max(0, int((reopen - current).total_seconds() // 60)),
         }
