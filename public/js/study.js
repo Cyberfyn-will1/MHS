@@ -69,13 +69,14 @@
       if (state.class && s.classes.indexOf(state.class) < 0) return false;
       return true;
     });
+    list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
     var classes = CLASSES.map(function (c) {
       return '<button class="tab" type="button" data-class="' + c + '" aria-selected="' + (state.class === c) + '">' + c + '</button>';
     }).join('');
 
     viewEl.innerHTML =
-      '<div class="page-head"><div><h1>Subjects</h1>' +
-      '<p>' + list.length + ' subjects · ' + (state.class ? 'class ' + esc(state.class) : 'all classes') + '</p></div></div>' +
+      '<div class="page-head"><div><h1>Summaries by subject</h1>' +
+      '<p>Choose a subject to browse its topic summaries, worked examples and practice · ' + (state.class ? 'Class ' + esc(state.class) : 'All classes') + '</p></div></div>' +
       '<div class="study-top">' +
       '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
       '<span class="sr-only">Search subjects</span><input id="subjectSearch" type="search" placeholder="Search a subject or code" autocomplete="off"></label>' +
@@ -506,9 +507,8 @@
 
     var params = MHSApp.params();
     state.slug = params.get('subject') || '';
-    // Default to every class so a subject shows its full topic list; the class
-    // selector narrows it when a learner wants only today's class work.
-    state.class = (params.get('class') || '').toUpperCase();
+    // Default to the learner's assigned class; an explicit URL filter can override it.
+    state.class = (params.get('class') || state.user.class || '').toUpperCase();
     if (CLASSES.indexOf(state.class) < 0) state.class = '';
     state.tab = ['summaries', 'quiz', 'flashcards'].indexOf(params.get('tab')) >= 0 ? params.get('tab') : 'summaries';
     state.topic = parseInt(params.get('topic') || '0', 10) || 0;
