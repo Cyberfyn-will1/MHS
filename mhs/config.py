@@ -115,7 +115,7 @@ class Config:
     GGUF_MODEL_PATH = os.getenv("GGUF_MODEL_PATH", "").strip()
     GGUF_N_CTX = env_int("GGUF_N_CTX", 2048)
     GGUF_N_THREADS = env_int("GGUF_N_THREADS", max(1, (os.cpu_count() or 2) // 2))
-    AI_ENABLED = env_bool("AI_ENABLED", True)
+    AI_ENABLED = env_bool("AI_ENABLED", False)
 
     # -- Uploads ---------------------------------------------------------
     MAX_CONTENT_LENGTH = env_int("MAX_UPLOAD_MB", 16) * 1024 * 1024

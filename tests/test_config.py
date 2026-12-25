@@ -22,3 +22,7 @@ def test_config_accepts_explicit_database_url(monkeypatch):
     monkeypatch.setattr(Config, "ADMIN_PASSWORD", "test-only-password")
 
     Config.validate()
+
+
+def test_ai_is_disabled_by_default():
+    assert Config.AI_ENABLED is False
