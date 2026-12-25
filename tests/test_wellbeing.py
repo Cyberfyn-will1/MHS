@@ -1,0 +1,26 @@
+"""Nightly portal schedule uses Kampala wall-clock time consistently."""
+from datetime import datetime, timezone
+
+from mhs.services import wellbeing
+
+
+def test_wind_down_begins_at_2240_kampala():
+    state = wellbeing.status(datetime(2026, 12, 25, 22, 40))
+    assert state["phase"] == "wind_down"
+    assert state["minutes_left"] == 30
+    assert "10:40 PM" in state["message"]
+
+
+def test_portal_closes_at_2310_and_reopens_at_0530():
+    closed = wellbeing.status(datetime(2026, 12, 25, 23, 10))
+    assert closed["phase"] == "closed"
+    assert closed["reopen_at"].startswith("2026-12-26T05:30:00")
+    open_again = wellbeing.status(datetime(2026, 12, 26, 5, 30))
+    assert open_again["phase"] == "open"
+
+
+def test_aware_utc_timestamp_is_converted_to_kampala_time():
+    # 19:40 UTC is 22:40 in Kampala (UTC+3).
+    state = wellbeing.status(datetime(2026, 12, 25, 19, 40, tzinfo=timezone.utc))
+    assert state["phase"] == "wind_down"
+    assert state["minutes_left"] == 30
