@@ -524,7 +524,7 @@
       MHSApp.handleAuthError(error);
       show(error.message || 'Your summaries could not load.', 'warn');
     }
-    document.getElementById('year').textContent = new Date().getFullYear();
+
   }
 
   boot();

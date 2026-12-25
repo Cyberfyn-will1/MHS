@@ -46,13 +46,9 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
                 </button>
                 <div class="pop" id="settingsPop" hidden>
-                    <div class="pop-label">Appearance</div>
-                    <div class="seg" role="group" aria-label="Theme">
-                        <button type="button" data-theme-set="light">Light</button>
-                        <button type="button" data-theme-set="dark">Dark</button>
-                        <button type="button" data-theme-set="auto">System</button>
-                    </div>
+                    <div class="pop-label">Account</div>
                     <div class="pop-sep"></div>
+
                     <a class="pop-item" href="/onboarding">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8M17 12v3M20 12v2"/></svg>
                         Change password
@@ -88,10 +84,7 @@
                         <div class="pop-row"><span>Group</span><span data-user-group>—</span></div>
                     </div>
                     <div class="pop-sep"></div>
-                    <a class="pop-item danger" href="#" data-signout>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
-                        Sign out
-                    </a>
+                    <a class="pop-item danger" href="#" data-signout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg></a>
                 </div>
             </div>
         </div>
@@ -139,12 +132,7 @@
                 Console
             </a>
         </nav>
-        <div class="side-bottom">
-            <button class="side-out" type="button" data-signout>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
-                Sign out
-            </button>
-        </div>
+        <div class="side-bottom" aria-hidden="true"></div>
     </aside>
 
     <main>
@@ -194,7 +182,7 @@
     <div class="app-foot-inner">
         <span><strong>Mengo Hub</strong> · Mengo Senior School</span>
         <span class="spacer"></span>
-        <span>© <span id="year">2026</span></span>
+        <span>© 2027</span>
     </div>
 </footer>
 
