@@ -40,6 +40,11 @@ def _at(day: datetime, moment: time) -> datetime:
 
 def status(now: datetime | None = None) -> dict:
     current = _clock(now)
+    # Tests and legacy adapters may inject a naive datetime directly.
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=KAMPALA)
+    else:
+        current = current.astimezone(KAMPALA)
     clock = current.timetz().replace(tzinfo=None)
 
     if not enabled():
