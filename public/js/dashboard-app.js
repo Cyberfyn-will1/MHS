@@ -283,7 +283,7 @@
     });
   }
 
-  document.getElementById('year').textContent = new Date().getFullYear();
+
 
   (async function start() {
     var user = await MHSApp.requireUser();
