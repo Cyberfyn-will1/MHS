@@ -240,18 +240,6 @@ async function loadView(view) {
                 loadRecovery();
                 break;
 
-            case 'certificates':
-                //loadCertificates();
-            case 'certificates':
-                contentArea.innerHTML = `
-                <div class="card">
-                    <h2>Certificate Management</h2>
-                    <p>Certificate management is temporarily disabled.</p>
-                    <p>We will implement this module later.</p>
-                </div>
-            `;
-            break;
-
             case 'feature-controls':
                 await loadFeatureToggles();
                 break;
