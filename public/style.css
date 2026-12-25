@@ -1910,3 +1910,6 @@ html[data-admin-theme="light"]{--bg:#f5f7fb;--bg-light:#fff;--bg-lighter:#e9eef7
 html[data-admin-theme="dark"]{color-scheme:dark}
 @media(max-width:900px){.compact-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-layout{grid-template-columns:170px minmax(0,1fr)}}
 @media(max-width:620px){.dashboard-layout{display:block}.sidebar{position:static;width:100%;margin-bottom:14px}.menu{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}.menu-item{white-space:nowrap;flex:none}.menu-more{position:absolute;z-index:20;max-height:65vh;overflow:auto;background:var(--bg-light);padding:8px;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 24px #0003}.compact-overview{gap:8px}.compact-overview .stat-card{padding:10px}.user-toolbar label{min-width:100%}}
+
+/* Native hidden state must win over component display declarations. */
+.menu-more[hidden], .admin-settings-menu[hidden] { display: none !important; }
