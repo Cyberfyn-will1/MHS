@@ -28,7 +28,7 @@ def enabled() -> bool:
 
 def _clock(now: datetime | None = None) -> datetime:
     if now is None:
-        return datetime.now(KAMPALA)
+        now = datetime.now(KAMPALA)
     if now.tzinfo is None:
         return now.replace(tzinfo=KAMPALA)
     return now.astimezone(KAMPALA)
