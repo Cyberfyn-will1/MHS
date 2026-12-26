@@ -21,3 +21,15 @@ This roadmap tracks deliverables from repository and deployment evidence. A phas
 - AI tutor inference remains unavailable until a GGUF model or approved online provider gateway is configured. Milestone tracking is independent of inference.
 - Willy Dev stays disabled for scheduled coding until FreeLLMAPI has a public HTTPS endpoint and a supervised provider request passes.
 - No production deployment is considered verified without live route/auth smoke tests. No demo credentials are published.
+
+## Verified run update — 2026-12-26
+
+- Production Vercel deployment is READY on main commit 54044816a568a656d3838b72436f7134bcb7e002. Deployment ID: dpl_D7VUoRTMrSDxF4jezQki1MiQhHo3.
+- Live anonymous smoke checks: /register 200, /login 200, /api/health 200; /dashboard, /admin, and /tutor resolve to the login page with the requested destination retained. Health reported PostgreSQL healthy (about 204 ms) and in-memory cache healthy.
+- PR #19 (registration email provider and SMTP validation) is merged as 7979ba18480fbb7c529c1f9d5afe65ad6d3add26. Production email provider variables remain unconfigured; public registration remains fail-closed.
+- PR #21 (AI disabled by default until a model is verified) is merged as 54044816a568a656d3838b72436f7134bcb7e002. AI inference remains disabled; no model/provider supervised test has been completed.
+- Phase 4 progression work is proposed in draft PR #29: server-derived milestone phases and prerequisite ordering. The exact-commit CI run is queued, so validation is not yet complete. The existing learner UI currently records lesson starts automatically; it does not yet provide evidence-based practice/mastery actions.
+- The structural curriculum count remains 49 subjects and 222 topics. Official NCDC subject/topic/learning-outcome mapping and specialist review are not complete.
+- The verified-resource catalogue still has 0 curated records.
+- Open legacy draft PRs #3, #5 and #7 require current-main review; their existing descriptions and CI evidence are stale and must not be treated as current validation.
+- No demo users were created, no production student records were accessed, no production deployment was initiated, and no migration was applied during this run.
