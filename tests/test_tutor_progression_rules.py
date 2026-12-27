@@ -1,4 +1,8 @@
-"""Deterministic tutor milestone progression rules."""
+"""Deterministic tutor milestone progression rules and endpoint regression tests."""
+
+import importlib
+
+from flask import Flask
 
 from mhs.api.tutor_api import milestone_progression
 
@@ -34,3 +38,72 @@ def test_unknown_milestones_are_rejected():
     assert milestone_progression("award_points", {"lesson_started"}) == {
         "phase": None, "required": None, "allowed": False
     }
+
+
+def _post_milestone(monkeypatch, payload, existing):
+    module = importlib.import_module("mhs.api.tutor_api")
+    app = Flask(__name__)
+    writes = []
+    monkeypatch.setattr(module, "current_user", lambda: {"id": "synthetic-learner"})
+    monkeypatch.setattr(module, "is_same_origin", lambda request: True)
+    monkeypatch.setattr(module.db, "query", lambda sql, params: existing)
+    monkeypatch.setattr(module.db, "execute", lambda sql, params: writes.append(params))
+    with app.test_request_context(
+        "/api/tutor/milestones", method="POST", json=payload
+    ):
+        response = module.save_milestone()
+    if isinstance(response, tuple):
+        body, status = response
+    else:
+        body, status = response, 200
+    return body.get_json(), status, writes
+
+
+def test_endpoint_saves_later_milestone_after_prerequisite(monkeypatch):
+    body, status, writes = _post_milestone(
+        monkeypatch,
+        {
+            "subject": "Mathematics",
+            "topic": "Fractions",
+            "phase": "foundation",
+            "milestone_key": "concept_understood",
+        },
+        [{"milestone_key": "lesson_started"}],
+    )
+    assert status == 200
+    assert body == {"success": True, "saved": True}
+    assert writes == [
+        ("synthetic-learner", "Mathematics", "Fractions", "foundation", "concept_understood")
+    ]
+
+
+def test_endpoint_rejects_later_milestone_without_prerequisite(monkeypatch):
+    body, status, writes = _post_milestone(
+        monkeypatch,
+        {
+            "subject": "Mathematics",
+            "topic": "Fractions",
+            "phase": "practice",
+            "milestone_key": "practice_completed",
+        },
+        [],
+    )
+    assert status == 409
+    assert body["code"] == "milestone_prerequisite_missing"
+    assert writes == []
+
+
+def test_endpoint_rejects_client_phase_tampering_before_database_read(monkeypatch):
+    body, status, writes = _post_milestone(
+        monkeypatch,
+        {
+            "subject": "Mathematics",
+            "topic": "Fractions",
+            "phase": "mastery",
+            "milestone_key": "concept_understood",
+        },
+        [],
+    )
+    assert status == 400
+    assert body["code"] == "milestone_phase_mismatch"
+    assert writes == []

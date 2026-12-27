@@ -22,14 +22,13 @@ This roadmap tracks deliverables from repository and deployment evidence. A phas
 - Willy Dev stays disabled for scheduled coding until FreeLLMAPI has a public HTTPS endpoint and a supervised provider request passes.
 - No production deployment is considered verified without live route/auth smoke tests. No demo credentials are published.
 
-## Verified run update — 2026-12-26
+## Verified run update — 2026-12-27
 
-- Production Vercel deployment is READY on main commit 54044816a568a656d3838b72436f7134bcb7e002. Deployment ID: dpl_D7VUoRTMrSDxF4jezQki1MiQhHo3.
-- Live anonymous smoke checks: /register 200, /login 200, /api/health 200; /dashboard, /admin, and /tutor resolve to the login page with the requested destination retained. Health reported PostgreSQL healthy (about 204 ms) and in-memory cache healthy.
-- PR #19 (registration email provider and SMTP validation) is merged as 7979ba18480fbb7c529c1f9d5afe65ad6d3add26. Production email provider variables remain unconfigured; public registration remains fail-closed.
-- PR #21 (AI disabled by default until a model is verified) is merged as 54044816a568a656d3838b72436f7134bcb7e002. AI inference remains disabled; no model/provider supervised test has been completed.
-- Phase 4 progression work is proposed in draft PR #29: server-derived milestone phases and prerequisite ordering. The exact-commit CI run is queued, so validation is not yet complete. The existing learner UI currently records lesson starts automatically; it does not yet provide evidence-based practice/mastery actions.
-- The structural curriculum count remains 49 subjects and 222 topics. Official NCDC subject/topic/learning-outcome mapping and specialist review are not complete.
-- The verified-resource catalogue still has 0 curated records.
-- Open legacy draft PRs #3, #5 and #7 require current-main review; their existing descriptions and CI evidence are stale and must not be treated as current validation.
-- No demo users were created, no production student records were accessed, no production deployment was initiated, and no migration was applied during this run.
+- Latest observed production deployment is READY on main commit 54044816a568a656d3838b72436f7134bcb7e002. Deployment ID: dpl_D7VUoRTMrSDxF4jezQki1MiQhHo3.
+- Live page checks via an uncached fetch: /register and /login render learner registration/sign-in content; /api/health reports status ok, PostgreSQL healthy (about 199 ms), and in-memory cache healthy; /dashboard resolves to the login screen with next=/dashboard. Anonymous-only checks; no authenticated role journeys were exercised.
+- PR #29's prior head passed MHS CI run 51905220973 and Willy Dev policy run 51905220893. Review of the endpoint revealed a regression not covered by the original helper-only tests: the handler rejected every non-initial milestone before reading the learner's existing milestones. The fix and endpoint regression tests are now being added to the same draft PR; this new commit requires fresh CI.
+- Supabase mhs-staging project fhvjtyfmleayqhxtjjhj is ACTIVE_HEALTHY. Advisory scan reports seven sets of duplicate indexes on existing tables; no schema changes were made because this database is shared with the live application.
+- NCDC's current secondary catalogue includes 2025 A-Level subject syllabi and July 2026 advanced-secondary assessment framework/guidelines. Official subject/topic/learning-outcome mapping and subject-specialist review remain outstanding.
+- Structural curriculum count remains 49 subjects and 222 topics; the verified-resource catalogue remains at 0 curated records.
+- Public signup remains fail-closed pending production email-provider configuration. AI inference remains disabled. Willy Dev coding remains disabled pending public HTTPS provider reachability and supervised verification.
+- No demo accounts were created, no production student records were accessed, no production deployment was initiated, and no database migration was applied.

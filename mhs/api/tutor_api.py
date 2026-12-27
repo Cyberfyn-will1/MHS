@@ -126,10 +126,10 @@ def save_milestone():
     topic = clean_text(data.get("topic"), 160)
     phase = clean_text(data.get("phase"), 20)
     key = clean_text(data.get("milestone_key"), 40)
-    progression = milestone_progression(key, ())
-    if not subject or not topic or not progression["allowed"]:
+    if not subject or not topic or key not in MILESTONE_PHASES:
         return jsonify({"success": False, "message": "Invalid learning milestone."}), 400
-    if phase != progression["phase"]:
+    expected_phase = MILESTONE_PHASES[key]
+    if phase != expected_phase:
         return jsonify({
             "success": False,
             "code": "milestone_phase_mismatch",
