@@ -42,9 +42,14 @@ def test_unknown_milestones_are_rejected():
 
 def _post_milestone(monkeypatch, payload, existing):
     module = importlib.import_module("mhs.api.tutor_api")
+    auth_module = importlib.import_module("mhs.auth")
     app = Flask(__name__)
     writes = []
-    monkeypatch.setattr(module, "current_user", lambda: {"id": "synthetic-learner"})
+    fake_user = lambda: {"id": "synthetic-learner"}
+    # login_required resolves current_user in mhs.auth; the view also uses
+    # the symbol imported into tutor_api. Patch both without bypassing auth.
+    monkeypatch.setattr(auth_module, "current_user", fake_user)
+    monkeypatch.setattr(module, "current_user", fake_user)
     monkeypatch.setattr(module, "is_same_origin", lambda request: True)
     monkeypatch.setattr(module.db, "query", lambda sql, params: existing)
     monkeypatch.setattr(module.db, "execute", lambda sql, params: writes.append(params))
