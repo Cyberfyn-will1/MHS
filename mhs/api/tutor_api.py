@@ -39,6 +39,19 @@ def milestone_progression(milestone_key: str, completed_keys) -> dict:
     }
 
 
+def _is_known_curriculum_topic(subject_name: str, topic_title: str) -> bool:
+    """Only record progress against a subject/topic pair in the local topic bank."""
+    for subject in curriculum.list_subjects():
+        if subject.get("name") != subject_name:
+            continue
+        record = curriculum.get_subject(subject.get("slug", ""))
+        if record and any(
+            item.get("title") == topic_title for item in record.get("topics", [])
+        ):
+            return True
+    return False
+
+
 @tutor_api.route("/api/tutor/status", methods=["GET"])
 @login_required
 def tutor_status():
@@ -135,6 +148,12 @@ def save_milestone():
             "code": "milestone_phase_mismatch",
             "message": "The milestone phase does not match the learning path.",
         }), 400
+    if not _is_known_curriculum_topic(subject, topic):
+        return jsonify({
+            "success": False,
+            "code": "curriculum_topic_not_found",
+            "message": "Choose a subject and topic from the MHS study catalogue.",
+        }), 404
 
     existing = db.query(
         """SELECT milestone_key FROM learning_milestones

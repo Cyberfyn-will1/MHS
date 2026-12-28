@@ -40,7 +40,7 @@ def test_unknown_milestones_are_rejected():
     }
 
 
-def _post_milestone(monkeypatch, payload, existing):
+def _post_milestone(monkeypatch, payload, existing, subjects=None, records=None):
     module = importlib.import_module("mhs.api.tutor_api")
     auth_module = importlib.import_module("mhs.auth")
     app = Flask(__name__)
@@ -53,6 +53,10 @@ def _post_milestone(monkeypatch, payload, existing):
     monkeypatch.setattr(module, "is_same_origin", lambda request: True)
     monkeypatch.setattr(module.db, "query", lambda sql, params: existing)
     monkeypatch.setattr(module.db, "execute", lambda sql, params: writes.append(params))
+    catalogue = subjects if subjects is not None else [{"name": "Mathematics", "slug": "mathematics"}]
+    topic_bank = records if records is not None else {"mathematics": {"topics": [{"title": "Fractions"}]}}
+    monkeypatch.setattr(module.curriculum, "list_subjects", lambda: catalogue)
+    monkeypatch.setattr(module.curriculum, "get_subject", lambda slug: topic_bank.get(slug))
     with app.test_request_context(
         "/api/tutor/milestones", method="POST", json=payload
     ):
@@ -111,4 +115,36 @@ def test_endpoint_rejects_client_phase_tampering_before_database_read(monkeypatc
     )
     assert status == 400
     assert body["code"] == "milestone_phase_mismatch"
+    assert writes == []
+
+
+def test_endpoint_rejects_unknown_subject_without_writing_progress(monkeypatch):
+    body, status, writes = _post_milestone(
+        monkeypatch,
+        {
+            "subject": "Imaginary Subject",
+            "topic": "Fractions",
+            "phase": "foundation",
+            "milestone_key": "lesson_started",
+        },
+        [],
+    )
+    assert status == 404
+    assert body["code"] == "curriculum_topic_not_found"
+    assert writes == []
+
+
+def test_endpoint_rejects_unknown_topic_without_writing_progress(monkeypatch):
+    body, status, writes = _post_milestone(
+        monkeypatch,
+        {
+            "subject": "Mathematics",
+            "topic": "Imaginary Topic",
+            "phase": "foundation",
+            "milestone_key": "lesson_started",
+        },
+        [],
+    )
+    assert status == 404
+    assert body["code"] == "curriculum_topic_not_found"
     assert writes == []
