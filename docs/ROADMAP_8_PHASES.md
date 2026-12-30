@@ -43,3 +43,11 @@ This roadmap tracks deliverables from repository and deployment evidence. A phas
 - NCDC's secondary catalogue was rechecked on 2026-12-30. It lists the aligned A-Level Curriculum 2025, subject syllabi and 2026 assessment guidelines. The 2026-07-27 NCDC announcement says advanced-secondary assessment guidance covers learning outcomes, assessment constructs, scoring rubrics and sample tasks. These sources support future mapping but do not establish MHS coverage. The 49-subject/222-topic structural audit still needs subject-by-subject, topic/subtopic and learning-outcome traceability with specialist review.
 - The resource catalogue remains at 0 curated verified links. Production signup remains fail-closed until production email delivery is configured. AI inference remains disabled. Willy Dev coding remains disabled pending public HTTPS reachability and supervised provider verification.
 - No production student records were queried or changed, no demo accounts were seeded, no migration or deployment was performed, and no PR was merged.
+
+
+### Additional production route probe — 2026-12-30
+
+- Live fetches to /register, /login and /api/health returned HTTP 200. The registration page rendered the learner signup form and states that under-18 learners require parent/guardian approval.
+- Anonymous requests to /dashboard, /admin and /tutor resolved to the sign-in page with the original requested destination preserved in the login URL. This confirms anonymous gating only; no authenticated role journey was tested.
+- /api/health returned status=ok, PostgreSQL ok=true with 205.25 ms reported latency, and the in-memory cache healthy.
+- The probes were read-only. No registration form was submitted, no login was attempted, and no student records were accessed.
