@@ -12,6 +12,44 @@ from ..services import ai_local, curriculum
 tutor_api = Blueprint("tutor_api", __name__)
 PHASES = {"foundation", "practice", "mastery"}
 MILESTONES = {"lesson_started", "concept_understood", "practice_completed", "mastery_checked"}
+MILESTONE_PHASES = {
+    "lesson_started": "foundation",
+    "concept_understood": "foundation",
+    "practice_completed": "practice",
+    "mastery_checked": "mastery",
+}
+MILESTONE_PREREQUISITES = {
+    "lesson_started": None,
+    "concept_understood": "lesson_started",
+    "practice_completed": "concept_understood",
+    "mastery_checked": "practice_completed",
+}
+
+
+def milestone_progression(milestone_key: str, completed_keys) -> dict:
+    """Return the server-owned phase and prerequisite decision for a milestone."""
+    if milestone_key not in MILESTONE_PHASES:
+        return {"phase": None, "required": None, "allowed": False}
+    completed = set(completed_keys or ())
+    required = MILESTONE_PREREQUISITES[milestone_key]
+    return {
+        "phase": MILESTONE_PHASES[milestone_key],
+        "required": required,
+        "allowed": milestone_key in completed or required is None or required in completed,
+    }
+
+
+def _is_known_curriculum_topic(subject_name: str, topic_title: str) -> bool:
+    """Only record progress against a subject/topic pair in the local topic bank."""
+    for subject in curriculum.list_subjects():
+        if subject.get("name") != subject_name:
+            continue
+        record = curriculum.get_subject(subject.get("slug", ""))
+        if record and any(
+            item.get("title") == topic_title for item in record.get("topics", [])
+        ):
+            return True
+    return False
 
 
 @tutor_api.route("/api/tutor/status", methods=["GET"])
@@ -101,11 +139,40 @@ def save_milestone():
     topic = clean_text(data.get("topic"), 160)
     phase = clean_text(data.get("phase"), 20)
     key = clean_text(data.get("milestone_key"), 40)
-    if not subject or not topic or phase not in PHASES or key not in MILESTONES:
+    if not subject or not topic or key not in MILESTONE_PHASES:
         return jsonify({"success": False, "message": "Invalid learning milestone."}), 400
+    expected_phase = MILESTONE_PHASES[key]
+    if phase != expected_phase:
+        return jsonify({
+            "success": False,
+            "code": "milestone_phase_mismatch",
+            "message": "The milestone phase does not match the learning path.",
+        }), 400
+    if not _is_known_curriculum_topic(subject, topic):
+        return jsonify({
+            "success": False,
+            "code": "curriculum_topic_not_found",
+            "message": "Choose a subject and topic from the MHS study catalogue.",
+        }), 404
+
+    existing = db.query(
+        """SELECT milestone_key FROM learning_milestones
+             WHERE user_id=%s AND subject=%s AND topic=%s""",
+        (user["id"], subject, topic),
+    )
+    completed = {row["milestone_key"] for row in existing}
+    progression = milestone_progression(key, completed)
+    if not progression["allowed"]:
+        return jsonify({
+            "success": False,
+            "code": "milestone_prerequisite_missing",
+            "required": progression["required"],
+            "message": "Complete the previous learning step before recording this milestone.",
+        }), 409
+
     db.execute(
         """INSERT INTO learning_milestones (user_id, subject, topic, phase, milestone_key)
            VALUES (%s,%s,%s,%s,%s) ON CONFLICT (user_id,subject,topic,milestone_key) DO NOTHING""",
-        (user["id"], subject, topic, phase, key),
+        (user["id"], subject, topic, progression["phase"], key),
     )
     return jsonify({"success": True, "saved": True})

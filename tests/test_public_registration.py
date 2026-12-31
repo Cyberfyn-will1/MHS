@@ -183,6 +183,18 @@ def test_registration_fails_closed_and_cleans_pending_row_when_smtp_fails(
 
 
 def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_client):
+    curriculum_module = importlib.import_module("mhs.services.curriculum")
+    subject_record = None
+    topic_title = None
+    for candidate in curriculum_module.list_subjects():
+        detail = curriculum_module.get_subject(candidate["slug"])
+        if detail and detail.get("topics"):
+            subject_record = candidate
+            topic_title = detail["topics"][0]["title"]
+            break
+    assert subject_record is not None and topic_title
+
+    subject_name = subject_record["name"]
     user_id = "TUT" + uuid.uuid4().hex[:6].upper()
     username = "tutor." + uuid.uuid4().hex[:8]
     db.execute(
@@ -206,16 +218,16 @@ def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_clie
         assert accepted.status_code == 200
 
         saved = registration_client.post("/api/tutor/milestones", headers=headers, json={
-            "subject": "Mathematics", "topic": "Linear equations",
+            "subject": subject_name, "topic": topic_title,
             "phase": "foundation", "milestone_key": "lesson_started",
         })
         assert saved.status_code == 200
         rows = registration_client.get("/api/tutor/milestones")
         assert rows.status_code == 200
-        assert rows.get_json()["milestones"][0]["topic"] == "Linear equations"
+        assert rows.get_json()["milestones"][0]["topic"] == topic_title
 
         invalid = registration_client.post("/api/tutor/milestones", headers=headers, json={
-            "subject": "Mathematics", "topic": "Linear equations",
+            "subject": subject_name, "topic": topic_title,
             "phase": "administrator", "milestone_key": "lesson_started",
         })
         assert invalid.status_code == 400
@@ -224,8 +236,6 @@ def test_tutor_milestones_are_private_to_the_signed_in_learner(registration_clie
                       "learning_milestones", "students"):
             column = "id" if table == "students" else "user_id"
             db.execute(f"DELETE FROM {table} WHERE {column}=%s", (user_id,))
-
-
 def test_tutor_teaches_only_from_server_selected_curriculum_topic(registration_client, monkeypatch):
     tutor_module = importlib.import_module("mhs.api.tutor_api")
     captured = {}
