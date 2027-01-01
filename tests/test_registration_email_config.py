@@ -25,7 +25,6 @@ def test_smtp_delivery_fails_closed_when_required_settings_are_missing(monkeypat
         )
 
 
-@pytest.mark.parametrize("port", ["invalid", "0", "65536", "-1"])
 def test_smtp_delivery_requires_explicit_sender_address(monkeypatch):
     _clear_email_environment(monkeypatch)
     monkeypatch.setenv("SMTP_HOST", "smtp.example.test")
@@ -39,6 +38,7 @@ def test_smtp_delivery_requires_explicit_sender_address(monkeypatch):
         )
 
 
+@pytest.mark.parametrize("port", ["invalid", "0", "65536", "-1"])
 def test_smtp_delivery_rejects_invalid_ports_before_connecting(monkeypatch, port):
     _clear_email_environment(monkeypatch)
     monkeypatch.setenv("SMTP_HOST", "smtp.example.test")
