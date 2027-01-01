@@ -21,3 +21,16 @@ This roadmap tracks deliverables from repository and deployment evidence. A phas
 - AI tutor inference remains unavailable until a GGUF model or approved online provider gateway is configured. Milestone tracking is independent of inference.
 - Willy Dev stays disabled for scheduled coding until FreeLLMAPI has a public HTTPS endpoint and a supervised provider request passes.
 - No production deployment is considered verified without live route/auth smoke tests. No demo credentials are published.
+
+
+## Verified run update — 2027-01-01
+
+- Repository inspection: default branch `main` remains at `54044816a568a656d3838b72436f7134bcb7e002`; latest 10-commit history was checked. Open draft PRs #3, #5, #7 and #29 remain open. New draft PR #30 is open from `fix/require-explicit-smtp-sender`.
+- Production Vercel deployment `dpl_D7VUoRTMrSDxF4jezQki1MiQhHo3` was rechecked as READY, connected to main commit `54044816a568a656d3838b72436f7134bcb7e002`. Fresh read-only probes returned HTTP 200 for `/register`, `/login`, and `/api/health`; anonymous `/dashboard`, `/admin`, and `/tutor` resolved to the login page while preserving their requested destinations. Health reported PostgreSQL healthy (206.58 ms) and the in-memory cache healthy. No form was submitted and no authenticated learner data was accessed.
+- A configuration gap was found in SMTP fallback: when `SMTP_FROM` was absent, the SMTP login username was silently reused as the sender. The documented configuration requires an explicit verified sender. PR #30 changes the fallback to an empty value so the existing required-setting guard fails closed, and adds a regression test that exercises missing `SMTP_FROM` while all other SMTP settings are present.
+- PR #30 code commit: `5d17a5726fa0ba4456daab9ead4caefeb50e74b9`. Changed files: `mhs/api/auth_api.py` and `tests/test_registration_email_config.py`. The PR remains draft and unmerged.
+- Exact-commit MHS push CI run #298 and PR CI are still in progress at the last check. Willy Dev PR workflow is also in progress; its `willy-dev.yml` explicitly skips the coding task for `pull_request` events and runs policy tests only. No test pass is claimed for PR #30 yet.
+- Resend sender configuration, learner email verification, separate under-18 guardian approval, trial enforcement and AI-disabled defaults are unchanged. Production environment variables were not read or changed; no email was sent.
+- NCDC official sources were rechecked. The secondary catalogue lists the 2025 aligned A-Level curriculum, subject syllabi and 2026 assessment guidelines; the 2026-07-27 NCDC assessment-guidelines announcement describes learning outcomes, assessment constructs, scoring rubrics and sample tasks. These remain source references for mapping, not evidence of complete MHS NCDC traceability.
+- The 49-subject/222-topic structural audit remains incomplete against official subject/topic/subtopic/learning-outcome mapping and specialist review. The verified-resource catalogue remains at 0 curated links.
+- No PR was merged, no production deployment or migration was performed, and no production student records were read or changed.
