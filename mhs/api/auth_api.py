@@ -209,7 +209,7 @@ def _send_registration_email(recipient: str, subject: str, body: str) -> None:
     host = os.getenv("SMTP_HOST", "").strip()
     username = os.getenv("SMTP_USERNAME", "").strip()
     password = os.getenv("SMTP_PASSWORD", "")
-    sender = os.getenv("SMTP_FROM", username).strip()
+    sender = os.getenv("SMTP_FROM", "").strip()
     if not all((host, username, password, sender)):
         raise RuntimeError("Registration email delivery is not configured.")
     try:
